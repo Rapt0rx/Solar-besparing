@@ -45,3 +45,6 @@ The owner-private settings provide MPPT array ratings and recommended battery en
 
 ## V2.3.3 battery reserve
 The owner-private minimum SOC setting seeds the scenario as rated energy × (1 − minimum SOC/100). This is a nominal operating-window estimate, not a measured usable capacity or an inverter control command. Manufacturer recommended energy remains separate. Battery sign convention remains unconfirmed.
+
+## V2.4 financial dashboard
+Savings separates known purchase cash, receipt-backed units, estimated energy avoidance, investment recovery and 2027 seasonal scenarios. Tariff calculator supports marginal blocks in a selected tariff month with user-entered previously purchased monthly kWh. Excludes token rounding, free units and fixed charges. Utilities balance forecast uses a 7–30 day uninterrupted meter interval after the latest top-up; no depletion date for stale readings, usage under 0.1 kWh/day or forecasts exceeding a year. No background monitoring or live polling.
