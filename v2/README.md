@@ -48,3 +48,6 @@ The owner-private minimum SOC setting seeds the scenario as rated energy × (1 �
 
 ## V2.4 financial dashboard
 Savings separates known purchase cash, receipt-backed units, estimated energy avoidance, investment recovery and 2027 seasonal scenarios. Tariff calculator supports marginal blocks in a selected tariff month with user-entered previously purchased monthly kWh. Excludes token rounding, free units and fixed charges. Utilities balance forecast uses a 7–30 day uninterrupted meter interval after the latest top-up; no depletion date for stale readings, usage under 0.1 kWh/day or forecasts exceeding a year. No background monitoring or live polling.
+
+## V2.4.1 reporting reconciliation
+Meter and purchase tables include excluded_from_reporting and exclusion_reason. The client omits excluded records from active calculations and preserves them in More → Excluded records & reconciliation. Unexplained active balance increases are displayed as unresolved, not purchases. Original PowerTrack timestamps remain authoritative.
