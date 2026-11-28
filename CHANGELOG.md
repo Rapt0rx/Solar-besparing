@@ -1,3 +1,7 @@
+# V2.4.0
+
+Financial evidence cards, investment recovery breakdown, monthly modelled energy cost comparison, monthly recorded cash purchases, progressive prepaid tariff estimator and guarded balance forecast. All figures derived from owner-private records; historical partial months, provisional tariffs and stale/low-usage forecasts are labelled. No live data or database changes.
+
 # V2.3.3
 
 Use owner-confirmed minimum SOC for the nominal battery operating-window estimate; keep manufacturer recommended energy separate. No changes to inverter controls or historical data.
