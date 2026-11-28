@@ -33,3 +33,6 @@ The premium mobile design uses the existing authenticated database records. Home
 
 ## V2.2 — historical 24-hour explorer
 Open Energy → 24-hour explorer. Choose a date within the daily-summary history, then Load selected day. Previous/next buttons load adjacent dates. Uses only signed-in owner's raw telemetry, with paginated date-bounded queries. Group selectors use consistent units; negative power is preserved without assigning a direction. The SVG chart uses raw sample vertices; gaps/nulls break the line. Tap or move sample slider to inspect an actual timestamp; 1/2/6/12/24-hour windows can pan independently. There is no live monitoring. Raw data loaded in memory and cleared on sign-out. New raw dates require daily summaries to be present before they become selectable. No database changes.
+
+## V2.3 performance analysis
+Energy → Performance analysis follows the reporting period. Full-day solar average and best day require complete PV coverage; signed battery energy and SOC time use valid observed coverage. MPPT output shares require both trackers to have 24-hour coverage. Optional user-entered capacities are in memory only and reset on sign-out. True battery efficiency and PV conversion efficiency remain unavailable without additional physical measurements. No live polling or DB changes.
