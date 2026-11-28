@@ -4,6 +4,7 @@ import {financialModel} from "./finance.js";
 import {energyDetail} from "./detail.js";
 import {parseTelemetry} from "./import.js";
 import {mountIntraday} from "./intraday.js?v=2.2.0";
+import {performance} from "./performance.js?v=2.3.0";
 const $=id=>document.getElementById(id);
 const state={session:null,epoch:0,period:"day",custom:null,sensor:"all",selectedDay:null,page:"home",data:null,busy:false,refresh:null,loadId:0};
 const fmt=(v,d=1)=>number(v)===null?"—":Number(v).toLocaleString("en-ZA",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -13,7 +14,7 @@ const localDate=t=>new Date(t).toLocaleString("en-ZA",{timeZone:"Africa/Johannes
 const localNow=()=>new Date(Date.now()+7200000).toISOString().slice(0,16);
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
 function status(id,message,error=false){$(id).textContent=message;$(id).classList.toggle("error",error)}
-function clearData(){intraday.reset();state.data=null;state.period="day";state.custom=null;state.sensor="all";state.selectedDay=null;$("pageTitle").textContent="My Home";$("dateFrom").value="";$("dateTo").value="";status("dateStatus","");$("heroSolar").textContent="—";$("savingHero").textContent="—";$("recoveryPct").textContent="—";$("recoveryBar").style.width="0%";for(const id of ["homeCards","homeFlow","heroRange","homeTrend","homeTrendLabel","dailyGraph","graphCaption","graphSelection","chartLegend","recoveryNote","quality","energyCards","energyChart","batteryStats","powerSummary","peakChart","sunChart","thresholdChart","bandChart","monthlyEnergy","socChart","mpptChart","voltageSummary","voltageChart","hourlyCaption","hourlyChart","financialCards","purchaseSummary","monthlyFinancialRows","forecastRows","utilityCards","meterRows","waterRows","purchaseRows","connection"])$(id).replaceChildren();$("periodLabel").textContent="";status("appStatus","");status("entryStatus","")}
+function clearData(){intraday.reset();resetPerformance();state.data=null;state.period="day";state.custom=null;state.sensor="all";state.selectedDay=null;$("pageTitle").textContent="My Home";$("dateFrom").value="";$("dateTo").value="";status("dateStatus","");$("heroSolar").textContent="—";$("savingHero").textContent="—";$("recoveryPct").textContent="—";$("recoveryBar").style.width="0%";for(const id of ["homeCards","homeFlow","heroRange","homeTrend","homeTrendLabel","dailyGraph","graphCaption","graphSelection","chartLegend","recoveryNote","quality","energyCards","energyChart","batteryStats","powerSummary","peakChart","sunChart","thresholdChart","bandChart","monthlyEnergy","socChart","mpptChart","voltageSummary","voltageChart","hourlyCaption","hourlyChart","financialCards","purchaseSummary","monthlyFinancialRows","forecastRows","utilityCards","meterRows","waterRows","purchaseRows","connection"])$(id).replaceChildren();$("periodLabel").textContent="";status("appStatus","");status("entryStatus","")}
 function signedOut(message=""){stopTelemetry=true;state.epoch++;$("telemetryFile").value="";$("importTelemetry").disabled=false;$("cancelTelemetry").hidden=true;$("importProgress").hidden=true;$("importProgress").value=0;status("importStatus","");state.session=null;state.refresh=null;state.busy=false;state.loadId++;clearData();$("app").hidden=true;$("nav").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("loginForm").reset();$("entryForm").reset();$("signIn").disabled=false;$("saveEntry").disabled=false;$("refresh").disabled=false;entryType();status("loginStatus",message,!!message)}
 async function request(path,{method="GET",body,token}={}){
  const headers={apikey:PUBLIC_KEY,Accept:"application/json"};if(token)headers.Authorization="Bearer "+token;if(body!==undefined)headers["Content-Type"]="application/json";
@@ -59,6 +60,26 @@ function drawBars(id,groups,series,scale=null){
 }
 const hours=v=>number(v)===null?null:Number(v)/3600;
 const kw=v=>number(v)===null?null:Number(v)/1000;
+let perfCapacity={};
+function resetPerformance(){
+ perfCapacity={};for(const id of ["perfPVCap","perfBatCap","perfM1Cap","perfM2Cap"])$(id).value="";
+ for(const id of ["perfPeriod","perfSolar","perfBattery","perfSOC","perfMPPT","perfMPPTNote","perfMPPTDays","perfNormalized","perfStatus","perfSplit1","perfSplit2"])$(id).replaceChildren();
+ $("perfSplit").hidden=true;$("perfSplit1").style.width="0%";$("perfSplit2").style.width="0%";
+}
+function renderPerformance(days){
+ const p=performance(days,perfCapacity),s=p.solar,b=p.battery,m=p.mppt;
+ $("perfPeriod").textContent=p.days+" recorded days · partial coverage excluded from complete-day comparisons";
+ cards("perfSolar",[["Average full-day yield",quantity(s.average,"kWh",2),s.fullDays+" complete solar days","sun"],["Best complete day",quantity(s.best?.pv_kwh,"kWh",2),s.best?.day||"No complete days","sun"],["Highest observed peak",quantity(kw(s.peak?.pv_peak_w),"kW",3),s.peak?.day||"No peak data","sun"],["Recorded production",quantity(s.energy,"kWh",2),s.days+" observed days","sun"]]);
+ cards("perfBattery",[["Total observed throughput",quantity(b.throughput,"kWh",2),b.days+" observed days","battery"],["Average full-day throughput",quantity(b.averageThroughput,"kWh",2),b.fullDays+" complete power days","battery"],["Positive power energy",quantity(b.positive,"kWh",2),"Direction not confirmed","battery"],["Negative power energy",quantity(b.negative,"kWh",2),"Direction not confirmed","battery"]]);
+ rows("perfSOC",[["Observed SOC range",b.observedMin===null?"—":fmt(b.observedMin,0)+"–"+fmt(b.observedMax,0)+"%"],["Mean daily SOC swing",quantity(b.meanDailySwing,"percentage points",1)],["Complete SOC days",String(b.socFullDays)],["Time at SOC ≥99%",quantity(b.fullHours,"h",2)],["Share of observed SOC time at ≥99%",quantity(b.fullFraction,"%",2)],["SOC observation time",quantity(b.socHours,"h",2)]]);
+ cards("perfMPPT",[["MPPT 1 · complete days",quantity(m.m1,"kWh",2),m.days+" matched full days","sun"],["MPPT 2 · complete days",quantity(m.m2,"kWh",2),m.days+" matched full days","battery"],["MPPT 1 share",quantity(m.share,"%",2),"Share of combined output","sun"],["Relative output difference",quantity(m.difference,"%",2),"Absolute difference ÷ combined energy","battery"]]);
+ $("perfSplit").hidden=m.share===null;
+ $("perfSplit1").style.width=(m.share??0)+"%";$("perfSplit2").style.width=(m.share===null?0:100-m.share)+"%";
+ $("perfSplit1").textContent=m.share===null?"":fmt(m.share,1)+"%";$("perfSplit2").textContent=m.share===null?"":fmt(100-m.share,1)+"%";
+ $("perfMPPTNote").textContent=m.days?m.days+" comparable days; gold MPPT 1 · purple MPPT 2.":"No complete matched MPPT days in this period.";
+ drawBars("perfMPPTDays",m.daily.slice().reverse().map(r=>({label:r.day,m1:r.m1,m2:r.m2})),[{key:"m1",label:"MPPT 1",unit:"kWh",cls:"pv"},{key:"m2",label:"MPPT 2",unit:"kWh",cls:"otherbar"}]);
+ rows("perfNormalized",[["Specific daily solar yield",quantity(s.specificYield,"kWh/kWp",2)],["Solar capacity factor",quantity(s.capacityFactor,"%",2)],["Observed peak ÷ array rating",quantity(s.peakToRated,"%",2)],["Battery throughput equivalents",fmt(b.throughputEquivalent,2)],["MPPT 1 daily specific yield",quantity(m.yield1,"kWh/kWp",2)],["MPPT 2 daily specific yield",quantity(m.yield2,"kWh/kWp",2)]]);
+}
 function renderDetail(days,hourly,s){
  const t=energyDetail(days),dayLabel=d=>d.day+([d.pv_covered_seconds,d.load_covered_seconds,d.grid_covered_seconds].some(v=>number(v)!==86400)?" · partial":"");
  const history=[...days].reverse();
@@ -144,7 +165,7 @@ function render(){if(!state.data)return;const d=state.data,range=activeRange(d.d
  rows("quality",[["Recorded days",String(s.count)],["Missing calendar days",String(Math.max(0,calendarDays-s.count))],["Partial / incomplete days",String(s.partial)],["Latest daily data",d.days.at(-1)?.day||"—"]]);
  const max=Math.max(1,...range.rows.flatMap(r=>[number(r.pv_kwh)||0,number(r.load_kwh)||0]));
  $("energyChart").replaceChildren(...range.rows.slice().reverse().map(r=>{const box=el("div",undefined,"barrow"),partial=["pv_covered_seconds","load_covered_seconds","grid_covered_seconds"].some(k=>number(r[k])!==86400);box.append(el("div",r.day+(partial?" · partial":""),"small"));for(const [key,label,cls] of [["pv_kwh","Solar","pv"],["load_kwh","Home","use"]]){const n=number(r[key]),line=el("div",undefined,"barlabel");line.append(el("span",label),el("span",quantity(n,"kWh")));box.append(line);if(n!==null){const t=el("div",undefined,"track"),i=el("i",undefined,cls);i.style.width=Math.max(0,Math.min(100,n/max*100))+"%";t.append(i);box.append(t)}}return box}));
- renderDetail(range.rows,d.hourly,s);
+ renderDetail(range.rows,d.hourly,s);renderPerformance(range.rows);
  const known=d.purchases.filter(p=>number(p.paid_zar)!==null),spent=known.length?known.reduce((a,p)=>a+Number(p.paid_zar),0):null;
  const fin=financialModel(d.days,d.tariffs,d.settings?.installation_cost_zar);
  $("savingHero").textContent=money(fin.saving);$("recoveryPct").textContent=fin.recovered===null?"—":fmt(fin.recovered*100,2)+"%";$("recoveryBar").style.width=(fin.recovered===null?0:Math.max(0,Math.min(100,fin.recovered*100)))+"%";
@@ -162,6 +183,7 @@ function page(name){state.page=name;$("pageTitle").textContent=({home:"My Home",
 function entryType(){const k=$("kind").value,topup=k==="topup";$("purchaseFields").hidden=!topup;$("units").required=topup;$("paid").required=topup;$("units").disabled=!topup;$("paid").disabled=!topup;$("readingLabel").textContent=k==="water"?"Water meter reading (raw units)":topup?"Meter balance after top-up (kWh)":"Meter balance (kWh)";unitPrice()}
 function unitPrice(){const u=number($("units").value),p=number($("paid").value);$("unitPrice").textContent=u>0&&p!==null&&p>=0?"Price: "+money(p/u)+"/kWh":""}
 const intraday=mountIntraday(api);
+$("perfApply").addEventListener("click",()=>{if(!state.data)return;const next={};for(const [key,id] of [["pv","perfPVCap"],["battery","perfBatCap"],["mppt1","perfM1Cap"],["mppt2","perfM2Cap"]]){const value=$(id).value;if(value===""){next[key]=null;continue}const v=Number(value);if(!Number.isFinite(v)||v<.01||v>100000){status("perfStatus","Enter positive valid capacities (0.01–100,000), or leave blank.",true);return}next[key]=v}perfCapacity=next;status("perfStatus","Calculated using entered specifications (session only).");renderPerformance(activeRange(state.data.days,state.period,state.custom).rows)});
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if($("signIn").disabled)return;$("signIn").disabled=true;const epoch=++state.epoch;status("loginStatus","Signing in…");try{const password=$("password").value;$("password").value="";const data=await request("/auth/v1/token?grant_type=password",{method:"POST",body:{email:$("email").value.trim(),password}});if(epoch!==state.epoch)return;state.session=sessionFrom(data);$("loginForm").reset();$("login").hidden=true;$("app").hidden=false;$("nav").hidden=false;$("logout").hidden=false;$("when").value=localNow();page("home");await reload()}catch(e){if(epoch===state.epoch)status("loginStatus",e.message,true)}finally{if(epoch===state.epoch)$("signIn").disabled=false}});
 $("logout").addEventListener("click",()=>{const token=state.session?.access_token;signedOut();if(token)request("/auth/v1/logout?scope=local",{method:"POST",token}).catch(()=>{})});
 $("period").addEventListener("click",e=>{const b=e.target.closest("[data-period]");if(b){state.period=b.dataset.period;state.custom=null;state.selectedDay=null;status("dateStatus","");syncDates();render()}});
