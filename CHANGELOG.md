@@ -1,3 +1,7 @@
+# V2.3.3
+
+Use owner-confirmed minimum SOC for the nominal battery operating-window estimate; keep manufacturer recommended energy separate. No changes to inverter controls or historical data.
+
 # V2.3.2
 
 Load owner-confirmed MPPT allocations and manufacturer-derived recommended battery energy from private settings. Battery capacity in analytics is explicitly a scenario, not measured usable capacity or a configured reserve. No live monitoring added.
