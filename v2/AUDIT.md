@@ -1,7 +1,31 @@
-# V2 promotion audit — 2026-11-28
+# Repository and database audit — 2026-11-29 / V2.4.3
 
-- All six original source CSVs match the merged import; the source and database canonical per-day fingerprints agree at sensor precision (timestamps and values rounded to millionths). Daily calculations rederived from each original sensor export match stored summary fields at 0.001 kWh / integer-second resolution; the source-specific timeline must be retained when deriving future summaries, because merged nulls are ambiguous.
-- Imported PowerTrack records reconcile by timestamp and value. Historical purchases and configured tariffs match their source spreadsheet. Rates are not independently verified; unknown purchase amounts remain null and estimates labelled. Historical hourly profile covers its explicitly stated older source window.
-- All seven public solar tables enforce RLS; anonymous reads are denied. Both app RPCs are security invoker, anonymous execute denied. Simulated other authenticated identity cannot read records. Security advisor warns leaked-password protection is disabled. Telemetry import uses owner-scoped INSERT; direct owner INSERT can bypass RPC input validation (no update/delete access). Avoid granting broader privileges; tighten database constraints before automated ingestion.
-- 34 pure model assertions passed on current committed models, all six JavaScript modules parsed, DOM ID references checked, no secret-key markers, local/session storage or innerHTML assignment found in app scripts. Release patch hides irrelevant period controls, disables hidden top-up fields, and handles cancel during file validation.
-- User confirmed preview accessible and completed a real raw import. Full automated browser/device regression and server-side official tariff verification were not performed. Raw intraday charts, offline journal and automatic sync remain future work. Preserve backup and deploy main / (root).
+Audited main at `133e40a1029a9d994be8d19fca30bdd6ee43d56c` and reviewed the resulting patch. Scope: recursive current-main file inventory, active JavaScript/HTML/CSS, root redirect and legacy assets, SQL function files, documentation, current Supabase permissions/policies/constraints, security/performance advisors. This is a source and database audit, not a penetration test, review of every historical branch/commit, or production browser certification.
+
+## Findings and corrections
+
+| Priority | Finding | Status |
+| --- | --- | --- |
+| High | Direct authenticated telemetry INSERT could bypass finite-range, nonempty and voltage validation in the import RPC. | Added and validated DB CHECK; existing rows unchanged. RPC still enforces future-date limit; direct inserts need equivalent future-date enforcement. |
+| High | Leaked-password protection disabled (Supabase security advisor). | Open: enable in Auth if plan supports it. |
+| Medium | Saved telemetry SQL lacked statement terminator after function body. | Fixed repository SQL. Existing deployed function was already installed. |
+| Medium | Report pagination stopped on short page, risking truncation with smaller server cap. | Continues until empty; validates page size and bounds. Concurrent writes still lack snapshot isolation. |
+| Medium | Receipt timestamp substituted for loading timestamp in purchase table. | Displays both independently, PowerTrack first; no historical timestamp edits. |
+| Medium | Tariff quote could survive data refresh, or depletion forecast could point to a past date. | Clear stale quotes on refresh; guard stale, zero and elapsed projections. |
+| Medium | Manual direct table writes remain possible, despite atomic save RPC. | Open: tighten grants/validation without breaking invoker RPC, design separate token/load lifecycle. Imported rows remain protected by source-scoped policies. |
+| Medium | Raw imports leave derived summaries stale; cross-sensor null ambiguity affects reconstruction. | Open: reproducible source-preserving historical derivation and full schema migration baseline. |
+| Medium | Root and V2 documentation contained obsolete roadmap/version and verification claims. | Rewritten to match current features and limitations. |
+| Low | Legacy manifest/icons and empty SW remain; older installed clients could show stale cache. | Documented compatibility and recovery; no offline claims. |
+| Low | Battery interpretation labels were inconsistent across screens. | Updated evidence-based labels; signed raw values unchanged. |
+
+## Security checks
+
+All seven solar tables: RLS enabled, anonymous SELECT denied. Owner SELECT policies use auth.uid() ownership. Meter/purchase INSERT/UPDATE/DELETE policies restrict manual records and ownership; UPDATE has USING and WITH CHECK. Both RPCs are SECURITY INVOKER with empty search_path, authenticated EXECUTE allowed, anon denied. Current config contains a publishable key, not a secret/service-role marker. No private telemetry CSV or receipt file is present in the current tracked tree. No full Git history secret scan or external penetration test performed. Performance advisor returned no findings; security advisor returned leaked-password protection warning. See https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
+
+## Verification
+
+All existing telemetry observations passed the new constraint; raw row and unique timestamp counts unchanged. Offline regression checks cover numeric handling, complete/partial days, tariffs, receipt date grouping, forecast guards, battery metrics, loss model, raw gaps and import validation. HTML ID/reference checks and JS syntax checks performed. Test fixtures are synthetic. Regression script is runnable with Node 20+; checks executed against fetched source in the audit environment, not a real browser.
+
+## Open production work
+
+Browser/mobile tests, actual Pages deployment, Auth leaked-password setting, future-date guard for direct inserts, atomic/manual permissions, separate purchase/load data model, automatic historical summaries, reproducible migrations, water units, calibrated efficiency/curtailment and optional offline workflow. No historical readings or financial amounts changed.
