@@ -1,3 +1,7 @@
+# V2.3.1
+
+Load confirmed system specifications from private settings. Automatically seed the array rating for normalized analytics; rated battery capacity and MPPT allocation remain separate from user-entered usable capacity and scenarios. No private invoice details committed to GitHub.
+
 # V2.3.0 — 2026-11-28
 
 Coverage-aware historical solar, battery and MPPT performance cards. Optional session-only system specifications enable specific yield, capacity factor and battery throughput-equivalent estimates. No unverified battery sign convention, efficiency or equipment rating is assumed. No live monitoring, schema change or data mutation. 23 model assertions including checks on actual historical summaries passed.
