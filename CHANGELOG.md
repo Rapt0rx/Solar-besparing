@@ -1,3 +1,7 @@
+# V2.1.0 — 2026-11-28
+
+Premium historical-reporting redesign: mobile icon navigation, selected-period solar dashboard and recent trend, custom historical date ranges, selectable daily solar/load/MPPT bar charts, expandable detailed analytics, investment recovery visualization and receipt-aware utility history. Existing Supabase authentication, calculations, meter entries and import workflow retained. No live polling or monitoring. 5 range assertions and 19 mocked UI assertions passed; HTML nesting and ID references checked. Physical-device/browser regression remains outstanding.
+
 # V2.0 — 2026-11-28
 
 Supabase-backed V2 promoted to main after data and code audit; legacy root preserved in backup branch. Root forwards to canonical V2. Existing preview links remain supported.
