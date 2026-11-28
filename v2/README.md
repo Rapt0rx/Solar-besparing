@@ -36,3 +36,6 @@ Open Energy → 24-hour explorer. Choose a date within the daily-summary history
 
 ## V2.3 performance analysis
 Energy → Performance analysis follows the reporting period. Full-day solar average and best day require complete PV coverage; signed battery energy and SOC time use valid observed coverage. MPPT output shares require both trackers to have 24-hour coverage. Optional user-entered capacities are in memory only and reset on sign-out. True battery efficiency and PV conversion efficiency remain unavailable without additional physical measurements. No live polling or DB changes.
+
+## V2.3.1 system specifications
+The owner-scoped settings record supplies confirmed equipment ratings and installation cost. More → System specifications displays this information. The performance calculator seeds the confirmed array rating on sign-in; scenario overrides reset on sign-out. Rated battery storage is not treated as usable capacity. No invoice document or customer details are stored in this repository.
