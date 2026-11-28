@@ -1,3 +1,7 @@
+# V2.3.2
+
+Load owner-confirmed MPPT allocations and manufacturer-derived recommended battery energy from private settings. Battery capacity in analytics is explicitly a scenario, not measured usable capacity or a configured reserve. No live monitoring added.
+
 # V2.3.1
 
 Load confirmed system specifications from private settings. Automatically seed the array rating for normalized analytics; rated battery capacity and MPPT allocation remain separate from user-entered usable capacity and scenarios. No private invoice details committed to GitHub.
