@@ -1,25 +1,11 @@
-# Solar savings app (GitHub Pages + Google Sheets)
+# Solar Home Energy V2.0
 
-## A. Put the app on GitHub Pages
-1. Create a GitHub repository (e.g. `solar`).
-2. Upload ALL files in this folder to the repository root (index.html, manifest.json, sw.js, three icon PNGs).
-3. Settings -> Pages -> Deploy from a branch -> `main` / `(root)` -> Save.
-4. Wait about a minute. Your app is at `https://<your-username>.github.io/solar/`.
+V2 is the current main application. The repository root forwards to the single canonical app at `v2/index.html`. Existing /v2/ links are supported. GitHub Pages should publish main / (root).
 
-## B. Connect your Google Sheet
-1. Upload `Solar_besparing_v2_met_battery_data.xlsx` to Google Drive, open it, and choose File -> Save as Google Sheets.
-2. Open the tab **App data** (all values there are formulas, so it updates when you add days).
-3. File -> Share -> Publish to web -> pick **App data** (not "Entire document") and **Comma-separated values (.csv)** -> Publish. Copy the link.
-4. Open your app, tap **Set sheet link**, paste the link. (Or paste it into `CSV_URL` near the top of the script in index.html.)
+- Email/password sign-in with the existing Supabase account; session data remains in memory.
+- Daily solar, household, grid, MPPT and battery summaries; historical hourly profile.
+- Provisional financial model and manual electricity/water entries.
+- Owner-scoped raw CSV importer, no private CSVs or secret keys in the repository.
+- Historical summaries and raw telemetry are independent; importing raw data does not regenerate daily statistics.
 
-## C. Add to your phone's home screen
-iPhone: Safari -> Share -> Add to Home Screen. Android: Chrome menu -> Install app / Add to Home screen.
-
-## Notes
-- Without a link the app shows demo data. If the sheet cannot be reached it shows the last saved copy ("Offline").
-- Privacy: GitHub Pages is public, and a published-to-web sheet is readable by anyone with the long link. To keep the installed cost out of the app, clear Solar Dashboard F5 (or the "cost" cell in App data).
-- Adding days: paste new Solar Assistant totals into the **Solar Assistant data** sheet and copy the formulas in columns I, M, N down. App data covers rows 2-300.
-- Google may take a few minutes to refresh the published CSV after you edit the sheet.
-
-## Versions
-See `CHANGELOG.md` for the history and how to release a change. The running version is shown in the app footer.
+The pre-promotion main branch is preserved at `backup/pre-v2-main-2026-11-28`. Do not merge old Google Sheets code back into V2. Live sync, raw intraday charts, offline support, verified tariffs and full browser regression testing remain outstanding. See v2/README.md and v2/AUDIT.md.

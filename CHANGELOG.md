@@ -1,3 +1,7 @@
+# V2.0 — 2026-11-28
+
+Supabase-backed V2 promoted to main after data and code audit; legacy root preserved in backup branch. Root forwards to canonical V2. Existing preview links remain supported.
+
 # Changelog
 
 All notable changes to the Solar savings app. Versions follow MAJOR.MINOR.PATCH:
