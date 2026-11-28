@@ -27,3 +27,6 @@ Daily PV power thresholds, energy bands, battery-full durations and inverter-inp
 
 ## Release status
 See AUDIT.md for the promotion audit. Raw telemetry was imported using the signed-in batch importer. The original source export window remains labelled on the hourly profile. V2 does not yet update summaries automatically after importing new raw data.
+
+## V2.1 historical UI
+The premium mobile design uses the existing authenticated database records. Home defaults to the latest recorded day, with a separately labelled recent seven-recorded-day trend. Presets and custom dates affect Home and Energy only; Savings and Utilities remain full-history views. Daily charts display up to the latest 60 recorded dates within the selected range; totals include the whole range. Missing values and partial coverage are labelled. Receipt dates are shown where available, otherwise recorded meter timestamps. No live monitoring or polling is included. Raw intraday charts, offline entries and periodic historical synchronization remain pending.
