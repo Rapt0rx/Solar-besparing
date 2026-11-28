@@ -1,3 +1,7 @@
+# V2.4.1
+
+Respect owner-private reporting exclusions on meter readings and inferred purchases. Preserve original timestamps and values. Show excluded records and unexplained active balance increases under More; never fabricate purchases from those increases.
+
 # V2.4.0
 
 Financial evidence cards, investment recovery breakdown, monthly modelled energy cost comparison, monthly recorded cash purchases, progressive prepaid tariff estimator and guarded balance forecast. All figures derived from owner-private records; historical partial months, provisional tariffs and stale/low-usage forecasts are labelled. No live data or database changes.
