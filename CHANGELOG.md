@@ -1,3 +1,7 @@
+# V2.2.0 — 2026-11-28
+
+Historical 24-hour telemetry explorer: select dates, navigate days, inspect actual samples, compare all power/solar/MPPT/battery power/SOC/grid voltage, zoom 1/2/6/12/24 hours and pan across the day. Reads only the selected SAST day via existing owner-scoped Supabase API, with keyset pagination and no continuous polling. Missing sensor values and gaps over 120 seconds break paths. Historical summaries and raw rows unchanged. Physical-device testing remains required.
+
 # V2.1.0 — 2026-11-28
 
 Premium historical-reporting redesign: mobile icon navigation, selected-period solar dashboard and recent trend, custom historical date ranges, selectable daily solar/load/MPPT bar charts, expandable detailed analytics, investment recovery visualization and receipt-aware utility history. Existing Supabase authentication, calculations, meter entries and import workflow retained. No live polling or monitoring. 5 range assertions and 19 mocked UI assertions passed; HTML nesting and ID references checked. Physical-device/browser regression remains outstanding.
