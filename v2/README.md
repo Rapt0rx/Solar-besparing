@@ -51,3 +51,6 @@ Savings separates known purchase cash, receipt-backed units, estimated energy av
 
 ## V2.4.1 reporting reconciliation
 Meter and purchase tables include excluded_from_reporting and exclusion_reason. The client omits excluded records from active calculations and preserves them in More → Excluded records & reconciliation. Unexplained active balance increases are displayed as unresolved, not purchases. Original PowerTrack timestamps remain authoritative.
+
+## V2.4.2 losses and efficiency
+Daily loss_analysis JSON is derived privately from aligned 1–120 second raw intervals (left hold, split at local hour/day boundaries, both endpoints present). Positive battery power empirically corresponds to charging; positive grid is interpreted as import. Residual = PV + signed grid − load − signed battery. It is unexplained energy, not isolated inverter loss. Hourly non-full PV reference uses p75 of daily mean output with at least five dates and 15 minutes per date/hour. Full SOC (both endpoints ≥99%) during 08–16 SAST compared against this fixed reference; positive differences form an illustrative scenario, not measured curtailment. New imports need recalculation of derived summaries. No live polling or financial savings adjustments.
