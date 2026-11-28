@@ -18,7 +18,7 @@ begin
  get diagnostics inserted=row_count;
  if exists(select 1 from jsonb_to_recordset(p_rows) as r(recorded_at timestamptz,load_w double precision,grid_w double precision,pv_w double precision,battery_w double precision,soc_pct double precision,grid_v double precision,mppt1_w double precision,mppt2_w double precision) left join public.solar_telemetry t on t.owner_id=u and t.recorded_at=r.recorded_at where t.recorded_at is null or row(t.load_w,t.grid_w,t.pv_w,t.battery_w,t.soc_pct,t.grid_v,t.mppt1_w,t.mppt2_w) is distinct from row(r.load_w,r.grid_w,r.pv_w,r.battery_w,r.soc_pct,r.grid_v,r.mppt1_w,r.mppt2_w)) then raise exception 'Conflicting existing timestamp; batch rolled back';end if;
  return jsonb_build_object('accepted',n,'inserted',inserted,'existing',n-inserted);
-end $function$
+end $function$;
 
 REVOKE ALL ON FUNCTION public.solar_import_telemetry(jsonb) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.solar_import_telemetry(jsonb) TO authenticated;
