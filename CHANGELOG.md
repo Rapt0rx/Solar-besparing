@@ -1,3 +1,7 @@
+# V2.4.2
+
+Historical energy-loss analysis based on time-aligned measured channels, empirical battery sign convention, SOC-qualified efficiency proxy, and separate full-SOC historical solar reference-gap scenario. Residual is not an isolated physical loss. Scenario value is not added to financial savings. Existing measurements unchanged.
+
 # V2.4.1
 
 Respect owner-private reporting exclusions on meter readings and inferred purchases. Preserve original timestamps and values. Show excluded records and unexplained active balance increases under More; never fabricate purchases from those increases.
