@@ -1,3 +1,7 @@
+# V2.3.0 — 2026-11-28
+
+Coverage-aware historical solar, battery and MPPT performance cards. Optional session-only system specifications enable specific yield, capacity factor and battery throughput-equivalent estimates. No unverified battery sign convention, efficiency or equipment rating is assumed. No live monitoring, schema change or data mutation. 23 model assertions including checks on actual historical summaries passed.
+
 # V2.2.0 — 2026-11-28
 
 Historical 24-hour telemetry explorer: select dates, navigate days, inspect actual samples, compare all power/solar/MPPT/battery power/SOC/grid voltage, zoom 1/2/6/12/24 hours and pan across the day. Reads only the selected SAST day via existing owner-scoped Supabase API, with keyset pagination and no continuous polling. Missing sensor values and gaps over 120 seconds break paths. Historical summaries and raw rows unchanged. Physical-device testing remains required.
