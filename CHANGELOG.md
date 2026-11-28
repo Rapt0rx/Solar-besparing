@@ -1,3 +1,7 @@
+# V2.4.3 — repository audit
+
+Refresh README and audit; fix SQL terminator, report pagination, stale tariff results and elapsed forecasts; separate loading and receipt timestamps; align battery evidence labels. Add validated telemetry constraint and dependency-free regression tests. No historical values changed.
+
 # V2.4.2
 
 Historical energy-loss analysis based on time-aligned measured channels, empirical battery sign convention, SOC-qualified efficiency proxy, and separate full-SOC historical solar reference-gap scenario. Residual is not an isolated physical loss. Scenario value is not added to financial savings. Existing measurements unchanged.
