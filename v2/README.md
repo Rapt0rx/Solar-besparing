@@ -39,3 +39,6 @@ Energy → Performance analysis follows the reporting period. Full-day solar ave
 
 ## V2.3.1 system specifications
 The owner-scoped settings record supplies confirmed equipment ratings and installation cost. More → System specifications displays this information. The performance calculator seeds the confirmed array rating on sign-in; scenario overrides reset on sign-out. Rated battery storage is not treated as usable capacity. No invoice document or customer details are stored in this repository.
+
+## V2.3.2 equipment defaults
+The owner-private settings provide MPPT array ratings and recommended battery energy. Manufacturer-based energy is a scenario (rated energy times recommended DoD); actual inverter reserve and battery sign remain unconfirmed. User overrides stay in memory and clear at sign-out. No private equipment records are committed.
