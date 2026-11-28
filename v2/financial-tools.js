@@ -41,12 +41,13 @@ export function prepaidForecast(meters,purchases,now=Date.now()){
  let first=latest,count=1;
  for(let i=r.length-2;i>=0;i--){const a=r[i],b=r[i+1];if(a.t<lastTopup||latest.t-a.t>30*DAY||b.balance>a.balance+1e-8)break;first=a;count++}
  const span=(latest.t-first.t)/DAY,used=Math.max(0,first.balance-latest.balance);
- if(span<7||count<3)return {...base,span,count};
+ if(span<7||count<3){if(age>7)return {...base,span,count,status:"Reading older than 7 days — update balance"};if(latest.balance===0)return {...base,span,count,daysLeft:0,emptyAt:base.asOf,status:"Recorded balance was zero"};return {...base,span,count}}
  const rate=used/span,result={...base,rate,span,count,used,from:new Date(first.t).toISOString()};
  if(age>7)return {...result,status:"Reading older than 7 days — update balance"};
  if(latest.balance===0)return {...result,daysLeft:0,emptyAt:base.asOf,status:"Recorded balance was zero"};
  if(rate<0.1)return {...result,status:"Very low recorded usage — depletion date unreliable"};
  const daysLeft=latest.balance/rate;
+ if(latest.t+daysLeft*DAY<=now)return {...result,status:"Projected depletion is in the past — record a new balance"};
  if(daysLeft>365)return {...result,status:"Projection exceeds one year — date withheld"};
  return {...result,daysLeft,emptyAt:new Date(latest.t+daysLeft*DAY).toISOString(),status:"Illustrative estimate from last reading, assuming unchanged use"};
 }
