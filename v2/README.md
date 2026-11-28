@@ -42,3 +42,6 @@ The owner-scoped settings record supplies confirmed equipment ratings and instal
 
 ## V2.3.2 equipment defaults
 The owner-private settings provide MPPT array ratings and recommended battery energy. Manufacturer-based energy is a scenario (rated energy times recommended DoD); actual inverter reserve and battery sign remain unconfirmed. User overrides stay in memory and clear at sign-out. No private equipment records are committed.
+
+## V2.3.3 battery reserve
+The owner-private minimum SOC setting seeds the scenario as rated energy × (1 − minimum SOC/100). This is a nominal operating-window estimate, not a measured usable capacity or an inverter control command. Manufacturer recommended energy remains separate. Battery sign convention remains unconfirmed.
