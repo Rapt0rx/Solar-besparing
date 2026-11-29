@@ -1,4 +1,4 @@
-# Solar Home Energy — V2.5.0
+# Solar Home Energy — V2.5.1
 
 Mobile-first historical solar, battery, prepaid electricity and water dashboard backed by Supabase. **No live monitoring, polling or inverter control.**
 
