@@ -1,3 +1,7 @@
+# V2.5.0 — Utilities management, first milestone
+
+Add active prepaid interval history, opening-balance reconciliation, monthly usage/loaded units/cash, cross-month separation, timestamp warnings, raw water interval trends and advisory entry preview. Expand reusable regression tests; no database migration or historical record changes. Separate purchase-only/unloaded token inventory is still pending.
+
 # V2.4.3 — repository audit
 
 Refresh README and audit; fix SQL terminator, report pagination, stale tariff results and elapsed forecasts; separate loading and receipt timestamps; align battery evidence labels. Add validated telemetry constraint and dependency-free regression tests. No historical values changed.
