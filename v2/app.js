@@ -7,7 +7,7 @@ import {utilityHistory,entryPreview} from "./utilities.js?v=2.5.0";
 import {summarizeLosses,opportunityValue} from "./losses.js?v=2.4.2";
 import {parseTelemetry} from "./import.js";
 import {mountIntraday} from "./intraday.js?v=2.2.0";
-import {performance} from "./performance.js?v=2.3.0";
+import {performance} from "./performance.js?v=2.5.1";
 const $=id=>document.getElementById(id);
 const state={session:null,epoch:0,period:"day",custom:null,sensor:"all",selectedDay:null,page:"home",data:null,busy:false,refresh:null,loadId:0};
 const fmt=(v,d=1)=>number(v)===null?"—":Number(v).toLocaleString("en-ZA",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -40,7 +40,7 @@ function reconcileReporting(meters,purchases){return {meters:meters.filter(r=>!r
 async function reload(){const epoch=state.epoch,id=++state.loadId;status("appStatus","Loading private Supabase data…");$("refresh").disabled=true;
  try{const [settings,days,meters,purchases,tariffs,hourly]=await Promise.all([
  list("solar_settings","installation_cost_zar,timezone,currency,pv_capacity_kwp,inverter_capacity_kw,inverter_model,battery_rated_kwh,battery_model,panel_count,panel_watts,panel_model,expected_daily_pv_kwh,specifications_source,mppt1_panels,mppt2_panels,mppt1_capacity_kwp,mppt2_capacity_kwp,battery_recommended_dod_pct,battery_recommended_energy_kwh,battery_nominal_voltage,battery_capacity_ah,battery_spec_source,battery_min_soc_pct","owner_id.asc"),
- list("solar_daily","day,pv_kwh,load_kwh,grid_import_kwh,pv_covered_seconds,load_covered_seconds,grid_covered_seconds,mppt1_kwh,mppt2_kwh,soc_min_pct,soc_max_pct,pv_peak_w,mppt1_covered_seconds,mppt2_covered_seconds,battery_positive_kwh,battery_negative_kwh,grid_reverse_kwh,pv_above_seconds,pv_band_kwh,soc_covered_seconds,soc_full_seconds,voltage_covered_seconds,voltage_low_seconds,loss_analysis","day.asc"),
+ list("solar_daily","day,pv_kwh,load_kwh,grid_import_kwh,pv_covered_seconds,load_covered_seconds,grid_covered_seconds,mppt1_kwh,mppt2_kwh,soc_min_pct,soc_max_pct,pv_peak_w,mppt1_covered_seconds,mppt2_covered_seconds,battery_positive_kwh,battery_negative_kwh,battery_covered_seconds,grid_reverse_kwh,pv_above_seconds,pv_band_kwh,soc_covered_seconds,soc_full_seconds,voltage_covered_seconds,voltage_low_seconds,loss_analysis","day.asc"),
  list("solar_meter_readings","meter_type,recorded_at,reading,unit,source,excluded_from_reporting,exclusion_reason","recorded_at.asc,meter_type.asc"),
  list("solar_purchases","recorded_at,units_kwh,paid_zar,estimated_units,source,receipt_purchased_at,excluded_from_reporting,exclusion_reason","recorded_at.asc"),
  list("solar_tariffs","effective_from,block_start_kwh,rate_zar_per_kwh,verified","effective_from.asc,block_start_kwh.asc"),
@@ -86,7 +86,7 @@ function renderPerformance(days){
  const p=performance(days,perfCapacity),s=p.solar,b=p.battery,m=p.mppt;
  $("perfPeriod").textContent=p.days+" recorded days · partial coverage excluded from complete-day comparisons";
  cards("perfSolar",[["Average full-day yield",quantity(s.average,"kWh",2),s.fullDays+" complete solar days","sun"],["Best complete day",quantity(s.best?.pv_kwh,"kWh",2),s.best?.day||"No complete days","sun"],["Highest observed peak",quantity(kw(s.peak?.pv_peak_w),"kW",3),s.peak?.day||"No peak data","sun"],["Recorded production",quantity(s.energy,"kWh",2),s.days+" observed days","sun"]]);
- cards("perfBattery",[["Total observed throughput",quantity(b.throughput,"kWh",2),b.days+" observed days","battery"],["Average full-day throughput",quantity(b.averageThroughput,"kWh",2),b.fullDays+" complete power days","battery"],["Positive power energy",quantity(b.positive,"kWh",2),"Direction not confirmed","battery"],["Negative power energy",quantity(b.negative,"kWh",2),"Direction not confirmed","battery"]]);
+ cards("perfBattery",[["Total observed throughput",quantity(b.throughput,"kWh",2),b.days+" observed days","battery"],["Average full-day throughput",quantity(b.averageThroughput,"kWh",2),b.fullDays?b.fullDays+" complete power days":"No complete power days in range","battery"],["Energy charged",quantity(b.positive,"kWh",2),"Positive power · SOC evidence","battery"],["Energy discharged",quantity(b.negative,"kWh",2),"Negative power · SOC evidence","battery"]]);
  rows("perfSOC",[["Observed SOC range",b.observedMin===null?"—":fmt(b.observedMin,0)+"–"+fmt(b.observedMax,0)+"%"],["Mean daily SOC swing",quantity(b.meanDailySwing,"percentage points",1)],["Complete SOC days",String(b.socFullDays)],["Time at SOC ≥99%",quantity(b.fullHours,"h",2)],["Share of observed SOC time at ≥99%",quantity(b.fullFraction,"%",2)],["SOC observation time",quantity(b.socHours,"h",2)]]);
  cards("perfMPPT",[["MPPT 1 · complete days",quantity(m.m1,"kWh",2),m.days+" matched full days","sun"],["MPPT 2 · complete days",quantity(m.m2,"kWh",2),m.days+" matched full days","battery"],["MPPT 1 share",quantity(m.share,"%",2),"Share of combined output","sun"],["Relative output difference",quantity(m.difference,"%",2),"Absolute difference ÷ combined energy","battery"]]);
  $("perfSplit").hidden=m.share===null;
