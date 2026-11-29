@@ -1,4 +1,4 @@
-# Solar Home Energy V2.4.3 — Developer guide
+# Solar Home Energy V2.5.0 — Developer guide
 
 ## Run and deploy
 - Canonical app: `v2/index.html`; root redirect: `index.html`.
@@ -19,6 +19,7 @@
 | intraday.js | Explicitly loaded date-bounded raw samples, gaps, pan/zoom and inspection |
 | losses.js | Aligned energy balance, SOC-qualified ratio and separate reference-gap scenario |
 | import.js | Strict prepared-CSV parsing |
+| utilities.js | Historical interval reconciliation, receipt/load chronology, monthly rollups, raw water changes and advisory entry preview |
 | config.js | Public Supabase URL and publishable key only |
 | database/ | SQL function definitions and telemetry integrity constraint; not a complete fresh-install schema |
 
@@ -45,3 +46,7 @@ Daily loss_analysis is computed privately from aligned intervals (1–120s, both
 ## Verification and outstanding work
 
 See [AUDIT.md](AUDIT.md) and [CHANGELOG](../CHANGELOG.md). Test sign-in/out, refresh, all five tabs, custom ranges, raw-day fetch, tariff quote, exclusion audit, manual save/retry with a genuine new reading, import duplicate handling and mobile display before calling production verified. Automated derived summary refresh, full schema migration baseline, secure token-separated workflow, water conversion, offline support, independently verified physical efficiency and full browser testing remain pending.
+
+## V2.5.0 Utilities management — first milestone
+
+Utilities uses all active (non-excluded) meter readings. The first active electricity reading establishes the opening balance. For subsequent intervals, use = previous balance + non-estimated loaded units − next balance. Loading records must have a matching meter timestamp. Negative results, estimated or unmatched loads and duplicate timestamps are unresolved and excluded, not inferred purchases. A reconciled decline is conditional on completeness of recorded loads and balances. Report rate = reconciled usage / actual elapsed days; charts show rates over unequal reading intervals, not daily measurements. Monthly usage includes only intervals wholly within that local month, with cross-month usage listed separately in the ending month. Cash uses receipt month, falling back to load month only if no receipt date is available; fallback count is visible. Receipt times later than recorded loading are flagged, never corrected automatically. The opening purchase is included in cash and loaded-unit totals but is not added to opening-balance consumption again. Water uses observed raw register increases and excludes decreases/resets; no litre conversion or tariff assumption. Entry preview warns about duplicate timestamps, unexpected increases/decreases and retrospective entries without performing a write. Manual top-ups still use the existing atomic save RPC; no separate unloaded-token inventory or multiple-token allocation has been introduced. No database migration or original record edits were needed for this milestone.
