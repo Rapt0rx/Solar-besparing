@@ -1,4 +1,4 @@
-# Solar Home Energy V2.5.0 — Developer guide
+# Solar Home Energy V2.5.1 — Developer guide
 
 ## Run and deploy
 - Canonical app: `v2/index.html`; root redirect: `index.html`.
@@ -50,3 +50,6 @@ See [AUDIT.md](AUDIT.md) and [CHANGELOG](../CHANGELOG.md). Test sign-in/out, ref
 ## V2.5.0 Utilities management — first milestone
 
 Utilities uses all active (non-excluded) meter readings. The first active electricity reading establishes the opening balance. For subsequent intervals, use = previous balance + non-estimated loaded units − next balance. Loading records must have a matching meter timestamp. Negative results, estimated or unmatched loads and duplicate timestamps are unresolved and excluded, not inferred purchases. A reconciled decline is conditional on completeness of recorded loads and balances. Report rate = reconciled usage / actual elapsed days; charts show rates over unequal reading intervals, not daily measurements. Monthly usage includes only intervals wholly within that local month, with cross-month usage listed separately in the ending month. Cash uses receipt month, falling back to load month only if no receipt date is available; fallback count is visible. Receipt times later than recorded loading are flagged, never corrected automatically. The opening purchase is included in cash and loaded-unit totals but is not added to opening-balance consumption again. Water uses observed raw register increases and excludes decreases/resets; no litre conversion or tariff assumption. Entry preview warns about duplicate timestamps, unexpected increases/decreases and retrospective entries without performing a write. Manual top-ups still use the existing atomic save RPC; no separate unloaded-token inventory or multiple-token allocation has been introduced. No database migration or original record edits were needed for this milestone.
+
+## V2.5.1 battery hotfix
+The daily API projection now includes battery_covered_seconds. Observed energy includes partial days; complete-day averages require 86400 seconds. Regression checks exercise the projected fields, not only manually constructed full records. No schema change. Separate purchase/load inventory is still pending.
