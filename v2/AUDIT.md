@@ -29,3 +29,7 @@ All existing telemetry observations passed the new constraint; raw row and uniqu
 ## Open production work
 
 Browser/mobile tests, actual Pages deployment, Auth leaked-password setting, future-date guard for direct inserts, atomic/manual permissions, separate purchase/load data model, automatic historical summaries, reproducible migrations, water units, calibrated efficiency/curtailment and optional offline workflow. No historical readings or financial amounts changed.
+
+## V2.5.0 follow-up verification
+
+Added pure interval reconciliation, water trend and advisory entry preview tests. Compared the committed utility model with the owner-private active database records, checked opening-balance handling and receipt/load separation, and retained reporting exclusions. No source records or schema changed. The review is source/model-based; real mobile browser, authenticated HTTP and Pages deployment tests remain outstanding. The token purchase-only/unloaded inventory workflow is not included in V2.5.0.
