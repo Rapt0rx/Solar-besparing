@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const appSource=readFileSync(new URL("../app.js",import.meta.url),"utf8");
 import {number,dayRange,summarize,entryPayload} from "../model.js";
 import {blockCost,financialModel} from "../finance.js";
 import {quote,tariffRates,purchaseAnalysis,prepaidForecast,roiProjection} from "../financial-tools.js";
@@ -75,4 +77,16 @@ check(entryPreview([um(ua,20)],{kind:"topup",time:"2026-10-02T02:00",reading:"30
 check(entryPreview([um(ua,20)],{kind:"electricity",time:"2026-10-02T02:00",reading:"30",units:""}).status==="unresolved","entry warning");
 check(entryPreview([um(ua,20)],{kind:"electricity",time:"2026-10-01T02:00",reading:"30"}).status==="duplicate","duplicate preview");
 check(entryPreview([],{kind:"water",time:"2026-10-01T02:00",reading:"30"}).status==="opening","opening preview");
+
+// Regression: a field required by the performance model must also be selected by the app.
+const dailySelect=appSource.match(/list\("solar_daily","([^"]+)","day\.asc"\)/)?.[1]?.split(",")||[];
+check(["battery_positive_kwh","battery_negative_kwh","battery_covered_seconds","soc_covered_seconds","soc_full_seconds","soc_min_pct","soc_max_pct"].every(k=>dailySelect.includes(k)),"daily battery projection contract");
+const batteryDay={day:"2026-10-01",battery_positive_kwh:12,battery_negative_kwh:10,battery_covered_seconds:86400,soc_min_pct:35,soc_max_pct:100,soc_covered_seconds:86400,soc_full_seconds:3600};
+const projectedBattery=Object.fromEntries(Object.entries(batteryDay).filter(([k])=>dailySelect.includes(k)));
+check(performance([projectedBattery]).battery.throughput===22,"battery throughput after API projection");
+check(performance([projectedBattery]).battery.averageThroughput===22,"complete battery day");
+const partialBattery=performance([{...projectedBattery,battery_covered_seconds:80000}]).battery;
+check(partialBattery.throughput===22&&partialBattery.averageThroughput===null,"partial day retains observed battery energy");
+check(performance([{...projectedBattery,battery_covered_seconds:undefined}]).battery.throughput===null,"missing coverage never inferred");
+
 console.log(passed+" regression checks passed");
