@@ -1,3 +1,7 @@
+# V2.5.1 — Battery Behaviour hotfix
+
+Request battery_covered_seconds with daily data so coverage-aware battery analytics receive valid inputs. Clarify observed versus complete-day values and charging/discharging labels. Add API projection regression checks. No database changes; separate purchase-only/unloaded-token workflow is still pending.
+
 # V2.5.0 — Utilities management, first milestone
 
 Add active prepaid interval history, opening-balance reconciliation, monthly usage/loaded units/cash, cross-month separation, timestamp warnings, raw water interval trends and advisory entry preview. Expand reusable regression tests; no database migration or historical record changes. Separate purchase-only/unloaded token inventory is still pending.
