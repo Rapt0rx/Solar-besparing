@@ -1,4 +1,4 @@
-# Solar Home Energy — V2.4.3
+# Solar Home Energy — V2.5.0
 
 Mobile-first historical solar, battery, prepaid electricity and water dashboard backed by Supabase. **No live monitoring, polling or inverter control.**
 
@@ -11,7 +11,7 @@ Mobile-first historical solar, battery, prepaid electricity and water dashboard 
 | Home | Latest recorded day, historical trends, generation, usage and meter balance |
 | Energy | Date filters, daily and monthly graphs, historical 24-hour explorer, MPPT/SOC metrics, aligned energy balance and separate unused-PV scenario |
 | Savings | Estimated avoided energy cost, modelled investment recovery, seasonal forecast, receipt-backed purchases and progressive tariff calculator |
-| Utilities | Manual meter entries and top-ups, separate recorded loading and receipt timestamps, cautious prepaid forecast, raw water readings |
+| Utilities | Historical prepaid consumption, monthly reconciliation, separate loading and receipt timestamps, interval graphs, entry preview, cautious balance forecast, raw water usage |
 | More | Confirmed system specifications, excluded-record audit, unexplained balance increases, manual historical CSV import |
 
 ## Architecture
@@ -29,6 +29,10 @@ Static HTML/CSS/native JavaScript modules on GitHub Pages. Supabase Auth and own
 ## Development
 
 Serve the repository with a local HTTP server (e.g. `python -m http.server 8000`) and open `/v2/index.html`. Use a configured Supabase account. Do not write synthetic readings to production. Run `node v2/tests/regression.mjs` (Node 20+; no packages needed). See the developer guide for schema and test details.
+
+## V2.5.0 Utilities
+
+Prepaid consumption is calculated from consecutive active balances plus reconciled loaded units. The first reading establishes the opening balance; unmatched and estimated loading intervals remain unresolved. The Utilities screen reports monthly within-month usage separately from cross-month intervals, and water trends remain in raw register units. Entry preview is advisory; it does not write records. The separate unloaded-token inventory remains planned.
 
 ## Known limitations
 
