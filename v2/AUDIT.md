@@ -33,3 +33,6 @@ Browser/mobile tests, actual Pages deployment, Auth leaked-password setting, fut
 ## V2.5.0 follow-up verification
 
 Added pure interval reconciliation, water trend and advisory entry preview tests. Compared the committed utility model with the owner-private active database records, checked opening-balance handling and receipt/load separation, and retained reporting exclusions. No source records or schema changed. The review is source/model-based; real mobile browser, authenticated HTTP and Pages deployment tests remain outstanding. The token purchase-only/unloaded inventory workflow is not included in V2.5.0.
+
+## V2.5.1 battery hotfix
+Resolved missing battery_covered_seconds in daily projection. Tested exact projected fields against all current daily summaries, including a partial latest day, and added five projection/coverage regression assertions. No historical data changed. Browser deployment still needs confirmation.
