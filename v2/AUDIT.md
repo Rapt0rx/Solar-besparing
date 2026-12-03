@@ -36,3 +36,6 @@ Added pure interval reconciliation, water trend and advisory entry preview tests
 
 ## V2.5.1 battery hotfix
 Resolved missing battery_covered_seconds in daily projection. Tested exact projected fields against all current daily summaries, including a partial latest day, and added five projection/coverage regression assertions. No historical data changed. Browser deployment still needs confirmation.
+
+## V2.6.0 three-page UI redesign
+Added historical month model and three primary pages, retained original tools in Solar secondary tabs and Water. Verified monthly allocation against current database records and ran source-based regression and layout checks. No database writes. Authenticated mobile browser testing and Pages deployment verification remain outstanding.
