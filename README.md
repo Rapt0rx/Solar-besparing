@@ -1,4 +1,4 @@
-# Solar Home Energy — V2.5.1
+# Solar Home Energy — V2.6.0
 
 Mobile-first historical solar, battery, prepaid electricity and water dashboard backed by Supabase. **No live monitoring, polling or inverter control.**
 
@@ -8,17 +8,18 @@ Mobile-first historical solar, battery, prepaid electricity and water dashboard 
 
 | Screen | Function |
 | --- | --- |
-| Home | Latest recorded day, historical trends, generation, usage and meter balance |
-| Energy | Date filters, daily and monthly graphs, historical 24-hour explorer, MPPT/SOC metrics, aligned energy balance and separate unused-PV scenario |
-| Savings | Estimated avoided energy cost, modelled investment recovery, seasonal forecast, receipt-backed purchases and progressive tariff calculator |
-| Utilities | Historical prepaid consumption, monthly reconciliation, separate loading and receipt timestamps, interval graphs, entry preview, cautious balance forecast, raw water usage |
-| More | Confirmed system specifications, excluded-record audit, unexplained balance increases, manual historical CSV import |
+| Main | Selectable monthly solar generation, home electricity usage, grid import, estimated water usage and observed daily water average |
+| Solar | Analysis, Savings, Electricity and System tools; existing battery, MPPT, loss analysis, financial modelling, meter reconciliation and historical import |
+| Water | Monthly meter overview, raw interval trends, water readings and shared meter-entry form |
 
 ## Architecture
 
 Static HTML/CSS/native JavaScript modules on GitHub Pages. Supabase Auth and owner-scoped PostgreSQL tables supply private data. A publishable key is public by design; never commit passwords, service-role keys, private receipts or telemetry exports. No external JS dependencies. Sessions stay in memory. The root redirects to the canonical V2 page; GitHub Pages should publish main / (root).
 
 ## Reporting rules
+
+- Main and Water share a historical month selector. The initial month is the latest month containing energy summaries, otherwise the latest active meter month. Missing energy values show a dash. Partial coverage is labelled.
+- Water month-boundary intervals are apportioned by elapsed time; estimates are labelled and averages use only observed interval duration. Raw water units remain unconfirmed.
 
 - PowerTrack meter timestamps determine recorded balance/loading chronology. Receipt dates determine documented purchase spending, not when meter credit becomes available.
 - Owner-excluded records are retained for audit but omitted from active reports. Original values and timestamps remain intact.
