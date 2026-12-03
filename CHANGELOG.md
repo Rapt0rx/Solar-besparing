@@ -1,3 +1,7 @@
+# V2.6.0 — Three-page dashboard redesign
+
+Main: five monthly metrics, Solar: analysis/savings/electricity/system, Water: monthly overview and historical readings. Shared month selector and movable entry form. Preserve all historical source data, existing tools and missing-data indicators. Water cross-month estimates labelled; automatic historical processing and separate unloaded-token workflow remain pending.
+
 # V2.5.1 — Battery Behaviour hotfix
 
 Request battery_covered_seconds with daily data so coverage-aware battery analytics receive valid inputs. Clarify observed versus complete-day values and charging/discharging labels. Add API projection regression checks. No database changes; separate purchase-only/unloaded-token workflow is still pending.
