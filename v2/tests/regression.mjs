@@ -10,6 +10,7 @@ import {bounds,segments,nearest} from "../intraday.js";
 import {parseTelemetry} from "../import.js";
 import {energyDetail} from "../detail.js";
 import {utilityHistory,entryPreview} from "../utilities.js";
+import {monthBounds,overviewMonths,monthlyOverview,preferredMonth} from "../overview.js";
 let passed=0;
 function check(condition,label){assert.ok(condition,label);passed++}
 const close=(a,b)=>Math.abs(a-b)<1e-8;
@@ -89,4 +90,22 @@ const partialBattery=performance([{...projectedBattery,battery_covered_seconds:8
 check(partialBattery.throughput===22&&partialBattery.averageThroughput===null,"partial day retains observed battery energy");
 check(performance([{...projectedBattery,battery_covered_seconds:undefined}]).battery.throughput===null,"missing coverage never inferred");
 
+const mb=monthBounds("2026-11");
+check(mb.start===Date.parse("2026-10-31T22:00:00Z")&&mb.end===Date.parse("2026-11-30T22:00:00Z"),"SAST month boundaries");
+const monthDay={day:"2026-11-01",pv_kwh:20,load_kwh:12,grid_import_kwh:0,pv_covered_seconds:86400,load_covered_seconds:43200,grid_covered_seconds:86400};
+const wi={before:{t:mb.end-86400000},after:{t:mb.end+86400000},use:200};
+const mo=monthlyOverview([monthDay],[wi],"2026-11");
+check(mo.solar.value===20&&mo.home.observedDays===.5&&mo.grid.value===0,"monthly totals with zero and partial data");
+check(mo.water.value===100&&mo.water.estimated&&mo.water.average===100,"estimated cross-month water allocation");
+check(monthlyOverview([],[],"2026-11").solar.value===null&&monthlyOverview([],[],"2026-11").water.value===null,"missing data not zero");
+check(monthlyOverview([],[{...wi,use:null}],"2026-11").water.unresolved===1,"unresolved water interval");
+check(monthlyOverview([],[{...wi,use:0}],"2026-11").water.value===0,"zero water use");
+const avail=overviewMonths([monthDay],[{recorded_at:"2026-12-02T00:00:00Z"},{recorded_at:"2026-09-20T00:00:00Z",excluded_from_reporting:true}]);
+check(avail.join(",")==="2026-12,2026-11","active month range");
+check(preferredMonth([monthDay],avail)==="2026-11","default latest energy month");
+check(preferredMonth([],avail)==="2026-12","water-only fallback");
+check(monthlyOverview([],[wi],"2026-12").water.value===100,"complementary boundary allocation");
+const layoutSource=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+check([...layoutSource.matchAll(/data-nav="([^"]+)"/g)].map(m=>m[1]).join(",")==="home,energy,water","three navigation pages");
+check([...layoutSource.matchAll(/data-page="([^"]+)"/g)].length===3,"three page sections");
 console.log(passed+" regression checks passed");
