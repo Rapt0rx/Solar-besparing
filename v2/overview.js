@@ -15,6 +15,10 @@ export function overviewMonths(days,meters){
  for(let t=first;t<=last&&result.length<1212;){const m=monthOf(t);result.push(m);t=monthBounds(m).end}
  return result.reverse();
 }
+export function preferredMonth(days,months){
+ const energyMonths=days.filter(d=>["pv","load","grid_import"].some(k=>n(d[k+"_kwh"])!==null)).map(d=>d.day?.slice(0,7)).filter(m=>months.includes(m)).sort();
+ return energyMonths.at(-1)||months[0]||null;
+}
 export function monthlyOverview(days,waterIntervals,month){
  const b=monthBounds(month);
  if(!b)return null;
