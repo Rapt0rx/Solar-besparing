@@ -3,7 +3,7 @@ import {number,dayRange,summarize,entryPayload} from "./model.js";
 import {financialModel} from "./finance.js";
 import {quote,tariffRates,purchaseAnalysis,prepaidForecast,roiProjection} from "./financial-tools.js?v=2.4.3";
 import {energyDetail} from "./detail.js";
-import {overviewMonths,monthlyOverview} from "./overview.js?v=2.6.0";
+import {overviewMonths,monthlyOverview,preferredMonth} from "./overview.js?v=2.6.0";
 import {utilityHistory,entryPreview} from "./utilities.js?v=2.5.0";
 import {summarizeLosses,opportunityValue} from "./losses.js?v=2.4.2";
 import {parseTelemetry} from "./import.js";
@@ -251,7 +251,7 @@ function renderUtilities(d){
 function renderMonthly(){
  if(!state.data)return;
  const d=state.data,months=overviewMonths(d.days,d.meters),select=$("overviewMonth");
- if(!months.includes(state.overviewMonth))state.overviewMonth=months[0]||null;
+ if(!months.includes(state.overviewMonth))state.overviewMonth=preferredMonth(d.days,months);
  const current=Array.from(select.options||[]).map(o=>o.value);
  if(current.join(",")!==months.join(","))select.replaceChildren(...months.map(m=>{const o=el("option",new Date(m+"-01T12:00:00Z").toLocaleDateString("en-ZA",{month:"long",year:"numeric",timeZone:"Africa/Johannesburg"}));o.value=m;return o}));
  select.disabled=!months.length;select.value=state.overviewMonth||"";
