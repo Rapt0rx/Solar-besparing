@@ -5,9 +5,9 @@ import {quote,tariffRates,purchaseAnalysis,prepaidForecast,roiProjection} from "
 import {energyDetail} from "./detail.js";
 import {overviewMonths,monthlyOverview,preferredMonth} from "./overview.js?v=2.6.0";
 import {utilityHistory,entryPreview} from "./utilities.js?v=2.5.0";
-import {summarizeLosses,opportunityValue} from "./losses.js?v=2.4.2";
+import {summarizeLosses,opportunityValue} from "./losses.js?v=2.8.0";
 import {parseTelemetry} from "./import.js";
-import {mountIntraday} from "./intraday.js?v=2.2.0";
+import {mountIntraday} from "./intraday.js?v=2.8.0";
 import {performance} from "./performance.js?v=2.5.1";
 const $=id=>document.getElementById(id);
 const state={session:null,epoch:0,period:"day",custom:null,sensor:"all",selectedDay:null,page:"home",solarTab:"analysis",overviewMonth:null,data:null,busy:false,refresh:null,loadId:0};
@@ -47,7 +47,7 @@ async function reload(){const epoch=state.epoch,id=++state.loadId;status("appSta
  list("solar_tariffs","effective_from,block_start_kwh,rate_zar_per_kwh,verified","effective_from.asc,block_start_kwh.asc"),
  list("solar_hourly_profile","source_from,source_to,hour,pv_mean_kw,load_mean_kw,soc_full_fraction,pv_covered_seconds,load_covered_seconds,soc_covered_seconds","source_to.asc,source_from.asc,hour.asc")
  ]);if(epoch!==state.epoch||id!==state.loadId)return false;
- state.data={settings:settings[0]||null,days,...reconcileReporting(meters,purchases),tariffs,hourly};seedSpecifications(state.data.settings);intraday.setBounds(days);syncDates();render();status("appStatus","Connected · last retrieved "+localDate(Date.now()));return true
+ state.data={settings:settings[0]||null,days,...reconcileReporting(meters,purchases),tariffs,hourly};seedSpecifications(state.data.settings);intraday.setBounds(days);syncDates();render();status("appStatus","Connected · latest summarized day "+(days.at(-1)?.day||"unavailable")+" · retrieved "+localDate(Date.now()));return true
  }catch(e){if(epoch===state.epoch&&id===state.loadId)status("appStatus","Could not refresh: "+e.message+(state.data?". Previous data remains on screen.":""),true);return false}finally{if(epoch===state.epoch&&id===state.loadId){$("refresh").disabled=false;$("overviewRefresh").disabled=false}}}
 function card(label,value,sub="",cls=""){const c=el("div",undefined,"card");c.append(el("small",label),el("div",value,"value "+cls));if(sub)c.append(el("small",sub));return c}
 function cards(id,items){$(id).replaceChildren(...items.map(x=>card(...x)))}
@@ -100,12 +100,12 @@ function renderPerformance(days){
 function renderLossValue(){if(!state.data)return;const range=activeRange(state.data.days,state.period,state.custom);const m=summarizeLosses(range.rows);$("lossValue").textContent=money(opportunityValue(m.opportunity_kwh,$("lossRate").value))}
 function renderLosses(days){
  const m=summarizeLosses(days);
- cards("lossCards",[["Net balance residual",quantity(m.residual_kwh,"kWh",2),"Not verified physical loss","sun"],["Mean residual power",quantity(m.meanResidualW,"W",0),"During aligned observations","battery"],["Potential unused solar scenario",quantity(m.opportunity_kwh,"kWh",2),"Historical reference, not measured","sun"],["Matched observation time",quantity(hours(m.covered_seconds),"h",2),m.days+" days; "+m.missingDays+" without analysis","home"]]);
+ cards("lossCards",[["Net balance residual",quantity(m.residual_kwh,"kWh",2),"Not verified physical loss","sun"],["Mean residual power",quantity(m.meanResidualW,"W",0),"During aligned observations","battery"],["Potential unused solar scenario",quantity(m.opportunity_kwh,"kWh",2),m.opportunityDays+" days with scenario; not measured","sun"],["Matched observation time",quantity(hours(m.covered_seconds),"h",2),m.days+" days; "+m.missingDays+" without analysis","home"]]);
  rows("lossBalance",[["Solar input",quantity(m.pv_kwh,"kWh",2)],["Grid input",quantity(m.grid_import_kwh,"kWh",2)],["Battery discharge",quantity(m.discharge_kwh,"kWh",2)],["Household load",quantity(m.load_kwh,"kWh",2)],["Battery charging",quantity(m.charge_kwh,"kWh",2)],["Reverse grid power",quantity(m.grid_reverse_kwh,"kWh",3)],["Net unexplained residual",quantity(m.residual_kwh,"kWh",2)],["Negative interval residual magnitude",quantity(m.negative_residual_kwh,"kWh",2)],["Residual share of inputs",m.residualShare===null?"—":fmt(m.residualShare*100,2)+"%"]]);
  rows("lossBattery",[["Charge energy",quantity(m.charge_kwh,"kWh",2)],["Discharge energy",quantity(m.discharge_kwh,"kWh",2)],["Discharge / charge (not efficiency)",m.throughputRatio===null?"—":fmt(m.throughputRatio*100,2)+"%"],["Complete days with start/end SOC within 2 points",String(m.comparableDays)],["Comparable-day throughput ratio (proxy)",m.comparableRatio===null?"Insufficient comparable days":fmt(m.comparableRatio*100,2)+"%"],["True round-trip efficiency","Not independently measured"]]);
- rows("lossOpportunity",[["Full SOC during 08:00–16:00",quantity(hours(m.full_daylight_seconds),"h",2)],["Time with adequate reference",quantity(hours(m.scenario_seconds),"h",2)],["Reference-gap scenario",quantity(m.opportunity_kwh,"kWh",2)]]);
+ rows("lossOpportunity",[["Full SOC during 08:00–16:00",quantity(hours(m.full_daylight_seconds),"h",2)],["Time with adequate reference",quantity(hours(m.scenario_seconds),"h",2)],["Reference-gap scenario",quantity(m.opportunity_kwh,"kWh",2)],["Days without scenario",String(m.days-m.opportunityDays)]]);
  table("lossRows",m.daily.slice().reverse().map(r=>[r.day,quantity(hours(r.covered_seconds),"h",2),fmt(r.residual_kwh,2),fmt(r.opportunity_kwh,2)]));
- $("lossNote").textContent=m.missingDays?"Some dates lack computed analysis. New raw imports do not automatically refresh these historical summaries.":"Historical aligned measurements; original sensor totals and financial savings are unchanged.";
+ $("lossNote").textContent="Aligned historical intervals and minute means; "+m.missingDays+" days without balance analysis. "+(m.days-m.opportunityDays)+" analyzed days have no unused-solar scenario. Historical scenario values retain their original reference. Recovered SOC endpoints are withheld where not comparable.";
  $("lossAdvice").textContent=m.opportunity_kwh>0?"Inspect full-battery hours in the 24-hour explorer. Consider moving flexible loads (e.g. pool pump, water heating, laundry) into sunny hours if safe and within equipment ratings. Actual benefit depends on demand and weather.":"No quantified reference gap for this selection; inspect historical solar and battery charts.";
  renderLossValue();
 }
@@ -129,7 +129,7 @@ function renderDetail(days,hourly,s){
  rows("voltageSummary",[["Observed time below 50 V",quantity(hours(t.lowSeconds),"h",2)],["Voltage observation time",quantity(hours(t.voltageSeconds),"h",2)],["Reverse grid power energy",quantity(t.reverseGrid,"kWh",3)]]);
  drawBars("voltageChart",history.map(d=>({label:d.day+(number(d.voltage_covered_seconds)!==86400?" · incomplete":""),low:hours(d.voltage_low_seconds),covered:hours(d.voltage_covered_seconds)})),[{key:"low",label:"Below 50 V",unit:"h",cls:"gridbar"},{key:"covered",label:"Observed",unit:"h",cls:"batbar"}],24);
  const last=hourly.at(-1),profile=last?hourly.filter(r=>r.source_from===last.source_from&&r.source_to===last.source_to).sort((a,b)=>a.hour-b.hour):[];
- $("hourlyCaption").textContent=last?last.source_from+" – "+last.source_to+" · SAST · fixed historical period":"Hourly history unavailable";
+ $("hourlyCaption").textContent=last?last.source_from+" – "+last.source_to+" · SAST · all recorded dates; independent of date filter":"Hourly history unavailable";
  drawBars("hourlyChart",profile.map(r=>({label:String(r.hour).padStart(2,"0")+":00",pv:r.pv_covered_seconds>0?r.pv_mean_kw:null,load:r.load_covered_seconds>0?r.load_mean_kw:null})),[{key:"pv",label:"Solar mean",unit:"kW",cls:"pv"},{key:"load",label:"Load mean",unit:"kW",cls:"use"}]);
  for(const [i,box] of Array.from($("hourlyChart").children).entries()){const r=profile[i];if(!r)continue;const fraction=number(r.soc_full_fraction);const p=r.soc_covered_seconds>0&&fraction!==null?fraction*100:null;box.append(el("div","SOC ≥99%: "+quantity(p,"%",1),"small"));if(p!==null){const track=el("div",undefined,"track"),bar=el("i",undefined,"batbar");bar.style.width=Math.min(100,Math.max(0,p))+"%";track.append(bar);box.append(track)}}
 }
