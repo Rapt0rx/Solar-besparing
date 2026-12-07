@@ -106,6 +106,6 @@ check(preferredMonth([monthDay],avail)==="2026-11","default latest energy month"
 check(preferredMonth([],avail)==="2026-12","water-only fallback");
 check(monthlyOverview([],[wi],"2026-12").water.value===100,"complementary boundary allocation");
 const layoutSource=readFileSync(new URL("../index.html",import.meta.url),"utf8");
-check([...layoutSource.matchAll(/data-nav="([^"]+)"/g)].map(m=>m[1]).join(",")==="home,energy,water","three navigation pages");
+check([...layoutSource.matchAll(/data-nav="([^"]+)"/g)].map(m=>m[1]).join(",")==="home,energy,water,readings","four navigation pages");
 check([...layoutSource.matchAll(/data-page="([^"]+)"/g)].length===3,"three page sections");
 console.log(passed+" regression checks passed");
