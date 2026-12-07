@@ -17,12 +17,14 @@ export function bounds(day){
  return {start:t,end:t+DAY};
 }
 export function timeLabel(minute){const m=Math.max(0,Math.min(1440,Math.round(minute)));return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
-export async function fetchDay(api,day,isCurrent=()=>true){
+export async function fetchDay(api,day,isCurrent=()=>true,source="original"){
+ if(!["original","recovery"].includes(source))throw Error("Invalid telemetry source.");
+ const table=source==="recovery"?"solar_telemetry_recovery":"solar_telemetry";
  const {start,end}=bounds(day),rows=[];let cursor=null;
  for(let page=0;page<41;page++){
   if(!isCurrent())return null;
   const params=[["select",["recorded_at",...fields].join(",")],["order","recorded_at.asc"],["limit","500"],["recorded_at","lt."+new Date(end).toISOString()],["recorded_at",cursor===null?"gte."+new Date(start).toISOString():"gt."+cursor]];
-  const chunk=await api("solar_telemetry?"+params.map(([k,v])=>encodeURIComponent(k)+"="+encodeURIComponent(v)).join("&"));
+  const chunk=await api(table+"?"+params.map(([k,v])=>encodeURIComponent(k)+"="+encodeURIComponent(v)).join("&"));
   if(!isCurrent())return null;
   if(!Array.isArray(chunk)||chunk.length>500)throw Error("Unexpected telemetry response.");
   if(!chunk.length)return rows;
@@ -62,20 +64,20 @@ const svgNS="http://www.w3.org/2000/svg";
 const fmt=(n,d=2)=>n===null?"—":n.toLocaleString("en-ZA",{maximumFractionDigits:d,minimumFractionDigits:0});
 export function mountIntraday(api){
  const $=id=>document.getElementById(id);
- const ui={date:$("rawDate"),load:$("rawLoad"),prev:$("rawPrev"),next:$("rawNext"),group:$("rawGroup"),zoom:$("rawZoom"),pan:$("rawPan"),panLabel:$("rawPanLabel"),pick:$("rawPick"),graph:$("rawGraph"),legend:$("rawLegend"),readout:$("rawReadout"),status:$("rawStatus"),meta:$("rawMeta"),inspectLabel:$("rawInspectLabel")};
- let rows=[],visible=[],day="",first="",last="",seq=0,active=false,marker=null,chartX=null;
+ const ui={date:$("rawDate"),source:$("rawSource"),load:$("rawLoad"),prev:$("rawPrev"),next:$("rawNext"),group:$("rawGroup"),zoom:$("rawZoom"),pan:$("rawPan"),panLabel:$("rawPanLabel"),pick:$("rawPick"),graph:$("rawGraph"),legend:$("rawLegend"),readout:$("rawReadout"),status:$("rawStatus"),meta:$("rawMeta"),inspectLabel:$("rawInspectLabel")};
+ let rows=[],visible=[],day="",first="",last="",seq=0,active=false,marker=null,chartX=null,loadedSource="original";
  const element=(name,text,cls)=>{const n=document.createElement(name);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
  function svg(name,attrs,parent){const n=document.createElementNS(svgNS,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(parent)parent.append(n);return n}
  function note(message,error=false){ui.status.textContent=message;ui.status.classList.toggle("error",error)}
  function clearPlot(){rows=[];visible=[];day="";marker=null;chartX=null;for(const n of [ui.graph,ui.legend,ui.readout])n.replaceChildren();ui.meta.textContent="";ui.inspectLabel.textContent="No reading selected";ui.pick.disabled=true;ui.zoom.disabled=true;ui.pan.disabled=true;ui.panLabel.textContent="Full day";}
  function buttons(){ui.load.disabled=!first||!last||active;ui.prev.disabled=!first||!ui.date.value||ui.date.value<=first||active;ui.next.disabled=!last||!ui.date.value||ui.date.value>=last||active;ui.date.disabled=active||!first}
  function setBounds(days){first=days[0]?.day||"";last=days.at(-1)?.day||"";ui.date.min=first;ui.date.max=last;if(!ui.date.value||ui.date.value<first||ui.date.value>last){seq++;active=false;clearPlot();ui.date.value=last;note("Select a date and load its recorded readings.")}buttons()}
- function reset(){seq++;active=false;first="";last="";ui.date.value="";ui.date.min="";ui.date.max="";ui.group.value="power";ui.zoom.value="24";ui.pan.value="0";ui.pick.value="0";clearPlot();note("Select a date and load its recorded readings.");buttons()}
+ function reset(){seq++;active=false;first="";last="";ui.date.value="";ui.date.min="";ui.date.max="";ui.source.value="original";loadedSource="original";ui.group.value="power";ui.zoom.value="24";ui.pan.value="0";ui.pick.value="0";clearPlot();note("Select a date and load its recorded readings.");buttons()}
  function inspect(i){
   const r=visible[i];if(!r){ui.readout.replaceChildren();ui.inspectLabel.textContent="No recorded readings in this window";if(marker)marker.setAttribute("visibility","hidden");return}
   ui.pick.value=String(i);const group=groups[ui.group.value]||groups.power;
   const stamp=new Date(r.t+7200000).toISOString().slice(11,19);
-  ui.inspectLabel.textContent=stamp+" SAST · actual sample";
+  ui.inspectLabel.textContent=stamp+" SAST · "+(loadedSource==="recovery"?"recovered minute mean":"original sample");
   const title=element("strong",day+" · "+stamp),grid=element("div",undefined,"raw-values");
   for(const [key,label,color] of group.series){const box=element("div"),name=element("span",label,"small"),value=element("strong",r[key]===null?"No reading":fmt(r[key]/group.factor,group.unit==="kW"?3:2)+" "+group.unit);value.style.color=color;box.append(name,value);grid.append(box)}
   ui.readout.replaceChildren(title,grid);
@@ -107,11 +109,11 @@ export function mountIntraday(api){
  async function load(){
   const selected=ui.date.value;if(!first||!last||selected<first||selected>last){note("Choose a date within the available history.",true);return}
   try{bounds(selected)}catch(e){note(e.message,true);return}
-  const id=++seq;active=true;clearPlot();buttons();note("Loading historical readings…");
-  try{const result=await fetchDay(api,selected,()=>id===seq);if(id!==seq||result===null)return;rows=result;day=selected;ui.zoom.value="24";ui.pan.value="0";
-   if(!rows.length){note("No raw telemetry was recorded on this date.");return}
+  const id=++seq,source=ui.source.value;active=true;clearPlot();buttons();note("Loading historical readings…");
+  try{const result=await fetchDay(api,selected,()=>id===seq,source);if(id!==seq||result===null)return;rows=result;day=selected;loadedSource=source;ui.zoom.value="24";ui.pan.value="0";
+   if(!rows.length){note(source==="recovery"?"No separate gap-recovery readings for this date.":"No raw telemetry was recorded on this date.");return}
    const firstTime=new Date(rows[0].t+7200000).toISOString().slice(11,19),lastTime=new Date(rows.at(-1).t+7200000).toISOString().slice(11,19);
-   ui.meta.textContent=rows.length.toLocaleString("en-ZA")+" timestamps · "+firstTime+" – "+lastTime+" SAST · "+(rows[0].minute>2||rows.at(-1).minute<1438?"Partial day span":"Day span covered; gaps may remain");
+   ui.meta.textContent=rows.length.toLocaleString("en-ZA")+" timestamps · "+firstTime+" – "+lastTime+" SAST · "+(source==="recovery"?"Recovered minute means only; original readings remain separate":rows[0].minute>2||rows.at(-1).minute<1438?"Partial day span":"Day span covered; gaps may remain");
    note("");draw();
   }catch(e){if(id===seq)note("Could not load date: "+e.message,true)}
   finally{if(id===seq){active=false;buttons()}}
@@ -119,6 +121,7 @@ export function mountIntraday(api){
  function move(delta){try{const b=bounds(ui.date.value),target=new Date(b.start+7200000+delta*DAY).toISOString().slice(0,10);if(target>=first&&target<=last){ui.date.value=target;return load()}}catch(e){note(e.message,true)}}
  ui.load.addEventListener("click",load);ui.prev.addEventListener("click",()=>move(-1));ui.next.addEventListener("click",()=>move(1));
  ui.date.addEventListener("change",()=>{seq++;active=false;clearPlot();note("Load the selected historical day.");buttons()});
+ ui.source.addEventListener("change",()=>{seq++;active=false;clearPlot();note("Load the selected data source.");buttons()});
  ui.group.addEventListener("change",()=>draw(visible[Number(ui.pick.value)]?.minute??null));
  ui.zoom.addEventListener("change",()=>{const selected=visible[Number(ui.pick.value)]?.minute??720;const h=Number(ui.zoom.value);ui.pan.value=String(Math.max(0,Math.min(1440-h*60,Math.round(selected-h*30))));draw(selected)});
  ui.pan.addEventListener("input",()=>draw());ui.pick.addEventListener("input",()=>inspect(Number(ui.pick.value)));
