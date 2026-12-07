@@ -1,4 +1,4 @@
-# Solar Home Energy — V2.6.0
+# Solar Home Energy — V2.7.0
 
 Mobile-first historical solar, battery, prepaid electricity and water dashboard backed by Supabase. **No live monitoring, polling or inverter control.**
 
@@ -8,9 +8,10 @@ Mobile-first historical solar, battery, prepaid electricity and water dashboard 
 
 | Screen | Function |
 | --- | --- |
-| Main | Selectable monthly solar generation, home electricity usage, grid import, estimated water usage and observed daily water average |
+| Main | Selectable monthly solar generation, home electricity usage, grid import, best recorded solar day, estimated water usage, observed daily water average and modelled investment payback |
 | Solar | Analysis, Savings, Electricity and System tools; existing battery, MPPT, loss analysis, financial modelling, meter reconciliation and historical import |
-| Water | Monthly meter overview, raw interval trends, water readings and shared meter-entry form |
+| Water | Monthly meter overview, raw interval trends, water readings |
+| Readings Input | Dedicated electricity, top-up and water entry form |
 
 ## Architecture
 
