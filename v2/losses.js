@@ -7,6 +7,6 @@ export function summarizeLosses(days){
  const input=totals.pv_kwh===null?null:totals.pv_kwh+totals.grid_import_kwh+totals.discharge_kwh;
  const comparable=daily.filter(d=>n(d.covered_seconds)===86400&&n(d.start_soc)!==null&&n(d.end_soc)!==null&&Math.abs(n(d.start_soc)-n(d.end_soc))<=2&&n(d.charge_kwh)>0);
  const c=comparable.reduce((s,d)=>s+n(d.charge_kwh),0),out=comparable.reduce((s,d)=>s+n(d.discharge_kwh),0);
- return {...totals,days:daily.length,missingDays:days.length-daily.length,daily,meanResidualW:totals.covered_seconds>0?totals.residual_kwh*3600000/totals.covered_seconds:null,residualShare:input>0?totals.residual_kwh/input:null,throughputRatio:totals.charge_kwh>0?totals.discharge_kwh/totals.charge_kwh:null,comparableDays:comparable.length,comparableRatio:c>0?out/c:null};
+ return {...totals,days:daily.length,opportunityDays:daily.filter(d=>n(d.opportunity_kwh)!==null).length,missingDays:days.length-daily.length,daily,meanResidualW:totals.covered_seconds>0?totals.residual_kwh*3600000/totals.covered_seconds:null,residualShare:input>0?totals.residual_kwh/input:null,throughputRatio:totals.charge_kwh>0?totals.discharge_kwh/totals.charge_kwh:null,comparableDays:comparable.length,comparableRatio:c>0?out/c:null};
 }
 export function opportunityValue(kwh,rate){const k=n(kwh),r=n(rate);return k!==null&&r!==null&&k>=0&&r>=0&&r<=1000?k*r:null}

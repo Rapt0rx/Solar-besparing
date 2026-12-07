@@ -39,3 +39,7 @@ Resolved missing battery_covered_seconds in daily projection. Tested exact proje
 
 ## V2.6.0 three-page UI redesign
 Added historical month model and three primary pages, retained original tools in Solar secondary tabs and Water. Verified monthly allocation against current database records and ran source-based regression and layout checks. No database writes. Authenticated mobile browser testing and Pages deployment verification remain outstanding.
+
+## V2.8 data integrity
+
+Production migrations added separate recovery storage, archived original summaries, nonoverlapping daily corrections, loss calculations, daily hourly aggregation, and checked minute finalization. Database rollback-only test exercised the authenticated finalization and both analytics triggers. All daily summaries have aligned loss calculations. Historical hourly reconstruction has a small difference from archived daily totals; investigate source methodology before changing those totals. Original opportunity scenarios retained; newer unsupported scenarios are null. No private telemetry or credentials committed. The new Pi script reports incomplete coverage, validates atomic downloads and checks counts, but does not automatically repair already finalized partial days. GitHub Actions runs pure model regressions and syntax checks; device testing and first scheduled upgraded Pi run remain outstanding.

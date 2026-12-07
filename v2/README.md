@@ -1,4 +1,4 @@
-# Solar Home Energy V2.6.0 — Developer guide
+# Solar Home Energy V2.8.0 — Developer guide
 
 ## Run and deploy
 - Canonical app: `v2/index.html`; root redirect: `index.html`.
@@ -23,7 +23,11 @@
 | config.js | Public Supabase URL and publishable key only |
 | database/ | SQL function definitions and telemetry integrity constraint; not a complete fresh-install schema |
 
-## Database contract
+## V2.8 database additions
+
+Owner-read-only solar_telemetry_recovery stores nonoverlapping historical minute averages separately. solar_daily_pre_recovery preserves original summaries and is admin-only. Private schema solar_internal stores pre-upgrade loss/hourly backups and per-day hourly aggregates. Daily insert triggers generate aligned minute loss analysis and refresh the hourly profile. The checked finalizer validates expected row count and alignment before invoking the existing finalizer. No synthetic readings are required for testing. The hourly profile covers available recorded dates rather than a fixed period; reconstructed historical totals may differ slightly from archived daily calculations. Missing opportunity scenarios stay null.
+
+## Database contract (original core tables)
 
 Seven owner-scoped public tables: solar_settings (equipment and investment), solar_daily (coverage-aware statistics and loss_analysis JSON), solar_hourly_profile (fixed historical profile), solar_telemetry (signed power/SOC/voltage), solar_meter_readings, solar_purchases, solar_tariffs. Each table has RLS and owner-filtered authenticated reads; anonymous reads denied. Both RPCs use invoker privileges with an empty search_path. Raw telemetry has a composite owner/timestamp key and constrained observed values. Manual meter/purchase records are owner-writable, imported evidence is protected by source-based policies. Direct manual writes can bypass the atomic RPC workflow; future permissions and entry integrity need further hardening.
 

@@ -1,3 +1,11 @@
+# V2.8.0 — Data integrity
+
+Separate historical gap recovery, protected original summaries, automated daily loss and hourly statistics, checked finalization, recovery-only explorer, scenario coverage labels, latest summarized date and staged Pi sync script. CI regression and syntax checks added. Pi installation and authenticated device verification remain required; partial finalized days are not automatically overwritten. Historical hourly reconstruction remains a separately labelled calculation.
+
+# V2.7.0 — Four-page monthly dashboard
+
+Dedicated Readings Input page, best solar day and investment payback overview.
+
 # V2.6.0 — Three-page dashboard redesign
 
 Main: five monthly metrics, Solar: analysis/savings/electricity/system, Water: monthly overview and historical readings. Shared month selector and movable entry form. Preserve all historical source data, existing tools and missing-data indicators. Water cross-month estimates labelled; automatic historical processing and separate unloaded-token workflow remain pending.
