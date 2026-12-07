@@ -313,13 +313,6 @@ function render(){if(!state.data)return;const d=state.data,range=activeRange(d.d
  const loaded=new Set(d.purchases.map(r=>Date.parse(r.recorded_at)));const unexplained=electric.slice(1).map((r,i)=>({r,prev:electric[i]})).filter(({r,prev})=>number(r.reading)!==null&&number(prev.reading)!==null&&Number(r.reading)>Number(prev.reading)&&!loaded.has(Date.parse(r.recorded_at)));table("unexplainedRows",unexplained.map(({r,prev})=>[localDate(prev.recorded_at),localDate(r.recorded_at),quantity(Number(r.reading)-Number(prev.reading),"kWh",2),"Unresolved — not a purchase"]));
  rows("connection",[["Source","Supabase"],["Daily summaries",String(d.days.length)],["Electricity readings",String(electric.length)],["Water readings",String(water.length)],["Top-ups",String(d.purchases.length)],["Session","In memory only"]]);
 }
-function moveEntry(name){
- const form=$("sharedEntry"),slot=$(name==="water"?"waterEntrySlot":"solarEntrySlot");
- if(form.parentElement!==slot)slot.append(form);
- if(!$("reading").value&&!$("units").value&&!$("paid").value&&!state.busy){
-  $("kind").value=name==="water"?"water":"electricity";entryType();updateEntryPreview();
- }
-}
 function showSolarTab(tab){
  if(!["analysis","savings","electricity","system"].includes(tab))tab="analysis";
  state.solarTab=tab;
