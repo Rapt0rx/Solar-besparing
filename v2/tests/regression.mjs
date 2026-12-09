@@ -123,6 +123,9 @@ const production=productionHistory([{day:"2026-10-20",pv_above_seconds:[3600],pv
 check(production.length===4&&production[0].hours===1&&production[0].partial,"history starts with partial first day");
 check(production[1].hours===null&&production[2].hours===0&&production[3].hours===null,"missing calendar days and today blank, zero preserved");
 check(historySegments(production).length===2,"line breaks at missing days");
+const thresholdDays=productionHistory([82079,82080,85000,86400].map((coverage,i)=>({day:"2026-12-0"+(i+1),pv_above_seconds:[36000],pv_covered_seconds:coverage})),"2026-12-04");
+check(thresholdDays.map(p=>p.partial).join(",")==="true,false,false,false","incomplete marker only below 95 percent");
+check(thresholdDays[0].coverage===82079&&thresholdDays[1].coverage===82080&&thresholdDays.every(p=>p.hours===10),"threshold does not alter coverage or production hours");
 check(prepaidMonth({months:[{month:"2026-12",withinMonthUse:2,crossMonthUse:3,unresolved:1}],last:{balance:12}},"2026-12").used===2,"prepaid monthly usage excludes cross-month interval");
 check(prepaidMonth({months:[],last:null},"2026-12").used===null,"no meter data is not zero");
 check(layoutSource.indexOf('id="dailyGraph"')<layoutSource.indexOf('id="sunChart"')&&layoutSource.indexOf('id="sunChart"')<layoutSource.indexOf('id="perfSolar"'),"daily charts ahead of technical detail");
