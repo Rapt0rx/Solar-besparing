@@ -11,7 +11,7 @@ import {parseTelemetry} from "../import.js";
 import {energyDetail} from "../detail.js";
 import {utilityHistory,entryPreview} from "../utilities.js";
 import {monthBounds,overviewMonths,monthlyOverview,preferredMonth} from "../overview.js";
-import {prepaidMonth,productionHistory,historySegments} from "../design.js";
+import {prepaidMonth,productionHistory,historySegments,monthComparison,dailySummary,reportRange} from "../design.js";
 let passed=0;
 function check(condition,label){assert.ok(condition,label);passed++}
 const close=(a,b)=>Math.abs(a-b)<1e-8;
@@ -130,4 +130,14 @@ check(prepaidMonth({months:[{month:"2026-12",withinMonthUse:2,crossMonthUse:3,un
 check(prepaidMonth({months:[],last:null},"2026-12").used===null,"no meter data is not zero");
 check(layoutSource.indexOf('id="dailyGraph"')<layoutSource.indexOf('id="sunChart"')&&layoutSource.indexOf('id="sunChart"')<layoutSource.indexOf('id="perfSolar"'),"daily charts ahead of technical detail");
 check(layoutSource.includes('id="monthlyPrepaid"')&&layoutSource.includes('id="latestPrepaid"')&&layoutSource.includes('id="settingsOpen"'),"main meter comparison and settings");
+const compareDays=[{...day,day:"2026-11-01",pv_kwh:10},{...day,day:"2026-12-01",pv_kwh:20},{...day,day:"2026-12-02",pv_kwh:99},{...day,day:"2026-11-02",pv_kwh:1,pv_covered_seconds:80000}];
+const comparison=monthComparison(compareDays,"2026-12","pv_kwh","pv_covered_seconds","2026-12-03");
+check(comparison.pct===100&&comparison.pairs===1&&comparison.elapsed===2,"matched complete elapsed calendar-day comparisons");
+check(monthComparison(compareDays,"2026-12","pv_kwh","pv_covered_seconds","2026-12-01")===null,"current unfinished day excluded");
+check(monthComparison(compareDays.map(d=>({...d,pv_kwh:d.day.startsWith("2026-11")?0:d.pv_kwh})),"2026-12","pv_kwh","pv_covered_seconds","2026-12-03").pct===null,"zero prior denominator");
+check(reportRange(compareDays,"2026-11","day").end==="2026-11-02"&&reportRange(compareDays,"2026-11","month").rows.length===2,"selected month anchors period");
+check(reportRange(compareDays,"2026-10","day").rows.length===0,"empty month does not fall back to latest day");
+check(reportRange(compareDays,"2026-11","year").rows.length===4&&reportRange(compareDays,"2026-11","all").rows.length===4,"year and all ranges");
+check(dailySummary({pv_kwh:0,pv_above_seconds:[3600]})[0][1]===0&&dailySummary({pv_kwh:0,pv_above_seconds:[3600]})[1][1]===null,"daily summary preserves zero and missing");
+check(["monthPrev","monthNext","entryKinds","themeToggle","sunDaySummary","monthlySolarCompare"].every(id=>layoutSource.includes('id="'+id+'"')),"new usability controls");
 console.log(passed+" regression checks passed");
