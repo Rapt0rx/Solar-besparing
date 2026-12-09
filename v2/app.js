@@ -146,8 +146,8 @@ function syncDates(){
  $("applyDates").disabled=!last;
  if(!last){$("dateFrom").value="";$("dateTo").value="";return}
  const range=activeRange(days,state.period,state.custom);
- $("dateFrom").value=range.start<first?first:range.start;
- $("dateTo").value=range.end;
+ $("dateFrom").value=range.start<first?first:range.start>last?last:range.start;
+ $("dateTo").value=range.end>last?last:range.end<first?first:range.end;
 }
 const partialDay=d=>["pv_covered_seconds","load_covered_seconds","grid_covered_seconds"].some(k=>number(d[k])!==86400);
 const chartSeries={all:[["pv_kwh","Solar","pv"],["load_kwh","Home","use"]],solar:[["pv_kwh","Solar","pv"]],load:[["load_kwh","Home","use"]],mppt:[["mppt1_kwh","MPPT 1","pv"],["mppt2_kwh","MPPT 2","otherbar"]]};
@@ -290,7 +290,7 @@ function renderMonthly(){
 }
 function render(){if(!state.data)return;const d=state.data,range=activeRange(d.days,state.period,state.custom),s=summarize(range.rows),electric=d.meters.filter(r=>r.meter_type==="electricity"),water=d.meters.filter(r=>r.meter_type==="water"),latest=electric.at(-1),waterLast=water.at(-1);
  const periodText=range.end?range.start+" – "+range.end:"No daily history";
- $("periodLabel").textContent=periodText+(state.period==="custom"?" · custom dates":" · latest recorded day");
+ $("periodLabel").textContent=periodText+(state.period==="custom"?" · custom dates":state.period==="month"?" · selected month":" · latest recorded day");
  document.querySelectorAll("[data-period]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.period===state.period)));
  const coverage=s.coverage===null?"—":fmt(s.coverage*100,2)+"%";
  const energyCards=[["Solar generated",quantity(s.pv,"kWh"),"Recorded range","sun"],["Home consumption",quantity(s.load,"kWh"),"Recorded range","home"],["Grid imported",quantity(s.grid,"kWh",2),"Recorded range","gridpower"],["Grid independence",coverage,s.coverageDays+" fully covered days","home"]];
