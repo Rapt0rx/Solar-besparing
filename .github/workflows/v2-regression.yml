@@ -17,7 +17,7 @@ jobs:
       - run: node --experimental-default-type=module v2/tests/regression.mjs
       - run: |
           for f in v2/*.js; do node --experimental-default-type=module --check "$f"; done
-          python3 -m py_compile v2/pi/daily_sync_v28.py
+          python3 -m py_compile v2/pi/daily_sync_v28.py v2/pi/daily_sync_v293.py
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 10
