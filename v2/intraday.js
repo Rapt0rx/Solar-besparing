@@ -1,12 +1,12 @@
 // Historical raw telemetry, fetched only by explicit user action.
 export const fields=["pv_w","load_w","grid_w","battery_w","soc_pct","grid_v","mppt1_w","mppt2_w"];
 export const groups={
- power:{unit:"kW",factor:1000,series:[["pv_w","Solar","#fbbf24"],["load_w","Home","#34d399"],["battery_w","Battery","#38bdf8"],["grid_w","Grid","#cbd5e1"]]},
- solar:{unit:"kW",factor:1000,series:[["pv_w","Solar","#fbbf24"]]},
- mppt:{unit:"kW",factor:1000,series:[["mppt1_w","MPPT 1","#fbbf24"],["mppt2_w","MPPT 2","#c084fc"]]},
- battery:{unit:"kW",factor:1000,series:[["battery_w","Battery (signed)","#38bdf8"]]},
- soc:{unit:"%",factor:1,series:[["soc_pct","Battery SOC","#38bdf8"]]},
- voltage:{unit:"V",factor:1,series:[["grid_v","Grid voltage","#cbd5e1"]]}
+ power:{unit:"kW",factor:1000,series:[["pv_w","Solar","var(--sun)"],["load_w","Home","var(--home)"],["battery_w","Battery","var(--bat)"],["grid_w","Grid","var(--grid)"]]},
+ solar:{unit:"kW",factor:1000,series:[["pv_w","Solar","var(--sun)"]]},
+ mppt:{unit:"kW",factor:1000,series:[["mppt1_w","MPPT 1","var(--sun)"],["mppt2_w","MPPT 2","var(--mppt2)"]]},
+ battery:{unit:"kW",factor:1000,series:[["battery_w","Battery (signed)","var(--bat)"]]},
+ soc:{unit:"%",factor:1,series:[["soc_pct","Battery SOC","var(--bat)"]]},
+ voltage:{unit:"V",factor:1,series:[["grid_v","Grid voltage","var(--grid)"]]}
 };
 const DAY=86400000,MIN=60000;
 const val=x=>typeof x==="number"&&Number.isFinite(x)?x:null;
@@ -92,8 +92,8 @@ export function mountIntraday(api){
   if(!visible.length){ui.graph.append(element("p","No recorded samples in this window.","small"));ui.pick.disabled=true;inspect(-1);return}
   const W=640,H=280,L=53,R=15,T=12,B=36,[low,high]=axis(visible,group),x=m=>L+(m-start)/(end-start)*(W-L-R),y=v=>T+(high-v/group.factor)/(high-low)*(H-T-B);
   const s=svg("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Historical "+group.unit+" chart, "+day},ui.graph);
-  for(let i=0;i<=4;i++){const a=low+(high-low)*i/4,yy=y(a*group.factor);svg("line",{x1:L,x2:W-R,y1:yy,y2:yy,stroke:"#29394b","stroke-width":1},s);const l=svg("text",{x:L-7,y:yy+4,"text-anchor":"end",fill:"#a3b2c4","font-size":15},s);l.textContent=fmt(a,2)}
-  for(let i=0;i<=4;i++){const m=start+(end-start)*i/4,xx=x(m);svg("line",{x1:xx,x2:xx,y1:T,y2:H-B,stroke:"#29394b","stroke-width":1},s);const l=svg("text",{x:xx,y:H-15,"text-anchor":i===0?"start":i===4?"end":"middle",fill:"#a3b2c4","font-size":15},s);l.textContent=timeLabel(m)}
+  for(let i=0;i<=4;i++){const a=low+(high-low)*i/4,yy=y(a*group.factor);svg("line",{x1:L,x2:W-R,y1:yy,y2:yy,stroke:"var(--line)","stroke-width":1},s);const l=svg("text",{x:L-7,y:yy+4,"text-anchor":"end",fill:"var(--mut)","font-size":15},s);l.textContent=fmt(a,2)}
+  for(let i=0;i<=4;i++){const m=start+(end-start)*i/4,xx=x(m);svg("line",{x1:xx,x2:xx,y1:T,y2:H-B,stroke:"var(--line)","stroke-width":1},s);const l=svg("text",{x:xx,y:H-15,"text-anchor":i===0?"start":i===4?"end":"middle",fill:"var(--mut)","font-size":15},s);l.textContent=timeLabel(m)}
   if(low<0&&high>0)svg("line",{x1:L,x2:W-R,y1:y(0),y2:y(0),stroke:"#718096","stroke-dasharray":"4 4"},s);
   let observed=false;
   for(const [key,label,color] of group.series){
@@ -101,8 +101,8 @@ export function mountIntraday(api){
    const path=parts.map(part=>part.map(([m,v],i)=>(i?"L":"M")+x(m).toFixed(2)+" "+y(v).toFixed(2)).join(" ")+(part.length===1?" l0.01 0":"")).join(" ");
    if(path)svg("path",{d:path,fill:"none",stroke:color,"stroke-width":1.5,"stroke-linecap":"round","stroke-linejoin":"round","vector-effect":"non-scaling-stroke"},s);
   }
-  if(!observed){const l=svg("text",{x:W/2,y:H/2,"text-anchor":"middle",fill:"#a3b2c4","font-size":18},s);l.textContent="Selected sensors have no readings"}
-  marker=svg("line",{x1:L,x2:L,y1:T,y2:H-B,stroke:"#f8fafc","stroke-width":1,"stroke-dasharray":"4 4",visibility:"hidden"},s);chartX=x;
+  if(!observed){const l=svg("text",{x:W/2,y:H/2,"text-anchor":"middle",fill:"var(--mut)","font-size":18},s);l.textContent="Selected sensors have no readings"}
+  marker=svg("line",{x1:L,x2:L,y1:T,y2:H-B,stroke:"var(--ink)","stroke-width":1,"stroke-dasharray":"4 4",visibility:"hidden"},s);chartX=x;
   s.addEventListener("click",e=>{const b=s.getBoundingClientRect();if(!b.width)return;const px=(e.clientX-b.left)*W/b.width;if(px<L||px>W-R)return;const m=start+(px-L)/(W-L-R)*(end-start);const i=nearest(visible,m);if(i>=0)inspect(i)});
   ui.pick.min="0";ui.pick.max=String(visible.length-1);ui.pick.disabled=visible.length<2;inspect(nearest(visible,preferred===null?visible[0].minute:preferred));
  }
