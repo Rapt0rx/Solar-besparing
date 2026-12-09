@@ -1,0 +1,45 @@
+// V2.9 design helpers. Calendar days use South African reporting dates.
+import {number} from "./model.js";
+const DAY=86400000;
+export function prepaidMonth(history,month){
+ const m=history.months.find(r=>r.month===month);
+ return {used:m?.withinMonthUse??null,cross:m?.crossMonthUse??null,unresolved:m?.unresolved??0,last:history.last??null};
+}
+export function productionHistory(days,today){
+ const byDate=new Map(days.filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d.day)&&Number.isFinite(Date.parse(d.day))).map(d=>[d.day,d]));
+ const first=[...byDate.keys()].sort()[0];if(!first||!today||today<first)return [];
+ const points=[];
+ for(let t=Date.parse(first),end=Date.parse(today);t<=end;t+=DAY){
+  const day=new Date(t).toISOString().slice(0,10),r=byDate.get(day),seconds=number(r?.pv_above_seconds?.[0]),coverage=number(r?.pv_covered_seconds);
+  const hours=seconds!==null&&seconds>=0&&seconds<=86400&&coverage!==null&&coverage>0&&seconds<=coverage+1e-6?seconds/3600:null;
+  points.push({day,hours,coverage,partial:hours!==null&&coverage!==86400});
+ }
+ return points;
+}
+export function historySegments(points){
+ const segments=[];let segment=[];
+ for(const p of points){if(p.hours===null){if(segment.length)segments.push(segment);segment=[]}else segment.push(p)}
+ if(segment.length)segments.push(segment);return segments;
+}
+const svg=(tag,attrs={})=>{const node=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));return node};
+const display=(v)=>v.toLocaleString("en-ZA",{maximumFractionDigits:2,minimumFractionDigits:2});
+export function renderProductionHistory(days,today){
+ const host=document.getElementById("sunChart"),range=document.getElementById("sunRange"),slider=document.getElementById("sunInspect"),readout=document.getElementById("sunReadout"),caption=document.getElementById("sunCaption");
+ const all=productionHistory(days,today),count=Number(range.value),points=count>0?all.slice(-count):all;
+ host.replaceChildren();slider.disabled=!points.length;slider.min="0";slider.max=String(Math.max(0,points.length-1));readout.textContent="";
+ if(!points.length){caption.textContent="No solar production history.";slider.value="0";slider.oninput=null;return}
+ const latest=points.findLastIndex(p=>p.hours!==null),W=640,H=230,L=39,R=15,T=12,B=35,x=i=>L+i/Math.max(1,points.length-1)*(W-L-R),y=v=>T+(24-v)/24*(H-T-B);
+ const graph=svg("svg",{viewBox:"0 0 640 230",role:"img","aria-label":"Daily observed solar production hours above 100 watts",class:"sun-line-svg"});
+ const label=(str,xx,yy,anchor)=>{const a=svg("text",{x:xx,y:yy,"text-anchor":anchor,class:"sun-axis"});a.textContent=str;graph.append(a)};
+ for(const h of [0,6,12,18,24]){graph.append(svg("line",{x1:L,y1:y(h),x2:W-R,y2:y(h),class:"sun-grid"}));label(h+"h",L-7,y(h)+4,"end")}
+ const indices=[...new Set([0,Math.round((points.length-1)/2),points.length-1])];
+ for(const i of indices)label(points[i].day.slice(5).replace("-","/"),x(i),H-12,i===0?"start":i===points.length-1?"end":"middle");
+ const index=new Map(points.map((p,i)=>[p.day,i]));
+ for(const segment of historySegments(points)){graph.append(svg("polyline",{points:segment.map(p=>x(index.get(p.day))+","+y(p.hours)).join(" "),class:"sun-series"}));if(segment.length===1&&!segment[0].partial)graph.append(svg("circle",{cx:x(index.get(segment[0].day)),cy:y(segment[0].hours),r:3,class:"sun-point"}))}
+ for(const p of points.filter(p=>p.partial))graph.append(svg("circle",{cx:x(index.get(p.day)),cy:y(p.hours),r:3,class:"sun-partial"}));
+ const cursor=svg("line",{x1:L,x2:L,y1:T,y2:H-B,class:"sun-cursor"}),dot=svg("circle",{cx:L,cy:T,r:5,class:"sun-selected"});graph.append(cursor,dot);
+ function select(i){i=Math.max(0,Math.min(points.length-1,i));const p=points[i];slider.value=String(i);cursor.setAttribute("x1",x(i));cursor.setAttribute("x2",x(i));dot.setAttribute("cx",x(i));dot.setAttribute("cy",p.hours===null?T:y(p.hours));dot.setAttribute("visibility",p.hours===null?"hidden":"visible");readout.textContent=p.day+" · "+(p.hours===null?"No imported production hours":display(p.hours)+" h"+(p.partial?" · "+display(p.coverage/864)+"% coverage":" · full coverage"))}
+ graph.addEventListener("click",event=>{const rect=graph.getBoundingClientRect(),scale=Math.min(rect.width/W,rect.height/H);if(!scale)return;const px=(event.clientX-rect.left-(rect.width-W*scale)/2)/scale;select(Math.round((px-L)/(W-L-R)*Math.max(1,points.length-1)))});
+ slider.oninput=()=>select(Number(slider.value));host.append(graph);select(latest<0?points.length-1:latest);
+ caption.textContent=all[0].day+" – "+today+" · "+all.filter(p=>p.hours!==null).length+" recorded days. Hollow markers indicate incomplete coverage. Missing days are blank.";
+}
