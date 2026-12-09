@@ -1,3 +1,19 @@
+# V2.9.3 — Stability
+
+Data-derived system health, missing completed-day alerts in the app, day/week navigation, regression and mocked browser tests, and operational procedures. Existing telemetry and timer remain unchanged.
+
+# V2.9.2 — Usability
+
+Monthly comparisons, shared colors, light/dark mode, daily graph details and reading buttons.
+
+# V2.9.1 — Coverage display
+
+Solar production graph flags coverage strictly below 95% without changing data or calculations.
+
+# V2.9.0 — Simplified dashboard
+
+Prepaid comparison and full-history solar-hours line graph.
+
 # V2.8.0 — Data integrity
 
 Separate historical gap recovery, protected original summaries, automated daily loss and hourly statistics, checked finalization, recovery-only explorer, scenario coverage labels, latest summarized date and staged Pi sync script. CI regression and syntax checks added. Pi installation and authenticated device verification remain required; partial finalized days are not automatically overwritten. Historical hourly reconstruction remains a separately labelled calculation.

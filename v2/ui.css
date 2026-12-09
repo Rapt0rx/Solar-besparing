@@ -55,3 +55,5 @@ nav button[data-nav=water][aria-current=page]{color:var(--water)}
 @media(max-width:380px){.month-picker button{padding:6px 8px}.month-toolbar{gap:6px}.month-toolbar>button{padding:8px}.day-summary{gap:5px 8px}}
 
 .waterbar{background:var(--water)}.day-summary strong.sun{color:var(--sun)}.day-summary strong.home{color:var(--home)}.day-summary strong.battery{color:var(--bat)}.day-summary strong.gridpower{color:var(--grid)}
+
+.period-anchor{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.period-anchor strong{font-size:12px;text-align:center}.period-anchor button{min-width:44px;font-size:20px;padding:4px}#healthStatus{font-weight:650;margin-bottom:8px}#systemHealth .row{align-items:flex-start}#systemHealth strong{text-align:right;overflow-wrap:anywhere}

@@ -1,4 +1,4 @@
-# Solar Home Energy — V2.8.0
+# Solar Home Energy — V2.9.3
 
 Mobile-first historical solar, battery, prepaid electricity and water dashboard backed by Supabase. **No live monitoring, polling or inverter control.**
 
@@ -19,7 +19,7 @@ Static HTML/CSS/native JavaScript modules on GitHub Pages. Supabase Auth and own
 
 ## Reporting rules
 
-- Main and Water share a historical month selector. The initial month is the latest month containing energy summaries, otherwise the latest active meter month. Missing energy values show a dash. Partial coverage is labelled.
+- Main, Solar and Water share a historical month selector. Solar day/week navigation uses calendar dates; full-history production hours are independent. The initial month is the latest month containing energy summaries, otherwise the latest active meter month. Missing energy values show a dash. Partial coverage is labelled.
 - Water month-boundary intervals are apportioned by elapsed time; estimates are labelled and averages use only observed interval duration. Raw water units remain unconfirmed.
 
 - PowerTrack meter timestamps determine recorded balance/loading chronology. Receipt dates determine documented purchase spending, not when meter credit becomes available.

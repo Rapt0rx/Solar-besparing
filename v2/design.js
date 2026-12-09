@@ -83,7 +83,7 @@ export function renderDailySummary(host,day){
  }
  host.append(grid);
 }
-export function reportRange(days,month,period,custom){
+export function reportRange(days,month,period,custom,anchor=null){
  const sorted=[...days].sort((a,b)=>a.day.localeCompare(b.day));
  const first=sorted[0]?.day,last=sorted.at(-1)?.day;
  if(!first)return {rows:[],start:null,end:null};
@@ -94,9 +94,25 @@ export function reportRange(days,month,period,custom){
  else if(period==="year"){start=month.slice(0,4)+"-01-01";end=month.slice(0,4)+"-12-31"}
  else if(period==="month"){start=month+"-01";end=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5)),0)).toISOString().slice(0,10)}
  else{
-  end=sorted.filter(d=>d.day.slice(0,7)===month).at(-1)?.day;
+  end=anchor&&anchor.slice(0,7)===month&&anchor>=first&&anchor<=last?anchor:sorted.filter(d=>d.day.slice(0,7)===month).at(-1)?.day;
   if(!end)return {rows:[],start:null,end:null};
   start=period==="week"?new Date(Date.parse(end)-6*DAY).toISOString().slice(0,10):end;
  }
  return {rows:sorted.filter(d=>d.day>=start&&d.day<=end),start,end};
+}
+
+/** Health reflects imported data, not a live Pi connection. SAST calendar, grace until 02:15. */
+export function importHealth(days,now=Date.now()){
+ const local=new Date(now+7200000),today=local.toISOString().slice(0,10),dueDate=new Date(Date.parse(today)-DAY*(local.getUTCHours()*60+local.getUTCMinutes()<135?2:1)).toISOString().slice(0,10);
+ const sorted=[...days].sort((a,b)=>a.day.localeCompare(b.day)),unique=new Set(sorted.map(r=>r.day)),latest=sorted.at(-1),first=sorted[0]?.day;
+ const pending=[];if(first)for(let stamp=Date.parse(first);stamp<=Date.parse(dueDate);stamp+=DAY){const day=new Date(stamp).toISOString().slice(0,10);if(!unique.has(day))pending.push(day)}
+ const coverage=latest?number(latest.pv_covered_seconds):null,values=sorted.map(r=>number(r.pv_covered_seconds)).filter(v=>v!==null);
+ return {latest:latest?.day??null,latestCoverage:coverage===null?null:coverage/864,averageCoverage:values.length?values.reduce((s,v)=>s+v,0)/values.length/864:null,pending,duplicateDays:sorted.length-unique.size,dueDate,status:!latest?"No daily history":pending.length||latest.day<dueDate||sorted.length!==unique.size?"Review imports":coverage===null||coverage<82080?"Latest day has limited coverage":"Daily summaries up to date"};
+}
+/** Move an anchored day/week by a calendar interval without inventing data. */
+export function moveReportAnchor(days,anchor,step){
+ const ordered=days.map(r=>r.day).sort(),first=ordered[0],last=ordered.at(-1);
+ if(!first||!last||!anchor||!Number.isFinite(Date.parse(anchor)))return null;
+ const target=new Date(Date.parse(anchor)+step*DAY).toISOString().slice(0,10);
+ return target<first?first:target>last?last:target;
 }
