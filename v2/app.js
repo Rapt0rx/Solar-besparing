@@ -1,4 +1,4 @@
-import {prepaidMonth,renderProductionHistory} from "./design.js?v=2.9.0";
+import {prepaidMonth,renderProductionHistory} from "./design.js?v=2.9.1";
 import {URL as PROJECT_URL,PUBLIC_KEY} from "./config.js";
 import {number,dayRange,summarize,entryPayload} from "./model.js";
 import {financialModel} from "./finance.js";
