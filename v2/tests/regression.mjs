@@ -11,7 +11,7 @@ import {parseTelemetry} from "../import.js";
 import {energyDetail} from "../detail.js";
 import {utilityHistory,entryPreview} from "../utilities.js";
 import {monthBounds,overviewMonths,monthlyOverview,preferredMonth} from "../overview.js";
-import {prepaidMonth,productionHistory,historySegments,monthComparison,dailySummary,reportRange} from "../design.js";
+import {prepaidMonth,productionHistory,historySegments,monthComparison,dailySummary,reportRange,importHealth,moveReportAnchor} from "../design.js";
 let passed=0;
 function check(condition,label){assert.ok(condition,label);passed++}
 const close=(a,b)=>Math.abs(a-b)<1e-8;
@@ -140,4 +140,12 @@ check(reportRange(compareDays,"2026-10","day").rows.length===0,"empty month does
 check(reportRange(compareDays,"2026-11","year").rows.length===4&&reportRange(compareDays,"2026-11","all").rows.length===4,"year and all ranges");
 check(dailySummary({pv_kwh:0,pv_above_seconds:[3600]})[0][1]===0&&dailySummary({pv_kwh:0,pv_above_seconds:[3600]})[1][1]===null,"daily summary preserves zero and missing");
 check(["monthPrev","monthNext","entryKinds","themeToggle","sunDaySummary","monthlySolarCompare"].every(id=>layoutSource.includes('id="'+id+'"')),"new usability controls");
+const healthDays=[{day:"2026-12-06",pv_covered_seconds:86400},{day:"2026-12-08",pv_covered_seconds:86400}];
+const health=importHealth(healthDays,Date.parse("2026-12-09T03:00:00+02:00"));
+check(health.pending.join(",")==="2026-12-07"&&health.status==="Review imports","missing calendar day detected");
+check(importHealth([{day:"2026-12-07",pv_covered_seconds:86400}],Date.parse("2026-12-09T01:00:00+02:00")).status==="Daily summaries up to date","grace period after midnight");
+check(importHealth([],Date.parse("2026-12-09T03:00:00+02:00")).status==="No daily history","empty health");
+check(importHealth([{day:"2026-12-08",pv_covered_seconds:82080}],Date.parse("2026-12-09T03:00:00+02:00")).status==="Daily summaries up to date","95 percent threshold");
+check(reportRange(healthDays,"2026-12","day",null,"2026-12-07").rows.length===0,"missing selected day stays empty");
+check(moveReportAnchor(healthDays,"2026-12-08",1)==="2026-12-08"&&moveReportAnchor(healthDays,"2026-12-08",-1)==="2026-12-07","period navigation clamps history");
 console.log(passed+" regression checks passed");
