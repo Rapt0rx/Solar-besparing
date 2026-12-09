@@ -19,7 +19,7 @@ jobs:
           for f in v2/*.js; do node --experimental-default-type=module --check "$f"; done
           python3 -m py_compile v2/pi/daily_sync_v28.py v2/pi/daily_sync_v293.py
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
