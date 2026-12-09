@@ -1,4 +1,4 @@
-# Solar Home Energy V2.8.0 — Developer guide
+# Solar Home Energy V2.9.3 — Developer guide
 
 ## Run and deploy
 - Canonical app: `v2/index.html`; root redirect: `index.html`.
@@ -60,3 +60,7 @@ The daily API projection now includes battery_covered_seconds. Observed energy i
 
 ## V2.6.0 three-page redesign
 Main contains only the five requested monthly metrics, with a shared Main/Water reporting month selector. Default to the latest recorded energy month or latest active meter month if no energy data exists. Solar retains Analysis, Savings, Electricity and System as secondary tabs; only Analysis shows its existing date-range controls. Water has monthly metrics, historical raw-unit charts, readings and the shared entry form. Energy coverage uses each channel's covered seconds. Water month-boundary allocation assumes a uniform interval rate only within observed intervals; no extrapolation and no conversion to litres. Missing values display a dash, not zero. Existing calculations and IDs retained; no schema changes. Automatic historical data processing remains pending despite the UI release number.
+
+## Stability and operations
+
+Settings shows a data-derived health summary, not live Pi status. Completed calendar dates missing after 02:15 SAST are flagged. Solar Assistant downtime is preserved as actual missing data; do not fabricate readings. Browser tests use synthetic data, not production credentials. See `OPERATIONS.md` for deployment and backup procedures.
